@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>中山競馬場 芝コース3D ｜ Racetrack_SpaceStack</title>
+<meta name="theme-color" content="#106346">
+<meta name="description" content="中山競馬場の起伏やカーブを、立体模型とグラフで確かめる。内・外回り、10の発走距離、A・B・Cコースを比較できます。">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://yuuu-01.github.io/Racetrack_SpaceStack/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Racetrack_SpaceStack">
+<meta property="og:title" content="中山競馬場の芝コースを3Dで見る">
+<meta property="og:description" content="有馬記念のスタートから最後の急坂まで。立体模型とグラフを連動させて、中山の地形を確かめよう。">
+<meta property="og:url" content="https://yuuu-01.github.io/Racetrack_SpaceStack/">
+<meta property="og:image" content="https://yuuu-01.github.io/Racetrack_SpaceStack/assets/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="中山競馬場の立体模型と芝2500mの経路">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="中山競馬場の芝コースを3Dで見る">
+<meta name="twitter:image" content="https://yuuu-01.github.io/Racetrack_SpaceStack/assets/preview.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="中山芝3D">
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<link rel="manifest" href="./app.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+
+<link rel="stylesheet" href="./assets/site.css?v=ecda374c3d97">
+<script src="./assets/start.js?v=395de378f4d3" defer></script>
+<script src="./assets/three.min.js?v=9035d596c093" defer></script>
+<script src="./tracks/nakayama/venue.js?v=9de190b298bf" defer></script>
+<script src="./tracks/nakayama/course.js?v=ba17ee7afa29" defer></script>
+<script src="./assets/viewer.js?v=8e15c9bbe839" defer></script>
+</head>
+<body><main class="container">
+<header>
+<div class="brand">
+<svg width="43" height="43" viewBox="0 0 44 44" class="logo" aria-hidden="true"><rect width="44" height="44" fill="#106346" rx="13"/><g fill="none" transform="rotate(-18 22 22)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 22 17 13 Q21 8 27 12 L36 21" stroke="#a8da8d"/><rect x="7" y="18" width="30" height="15" rx="7.5" stroke="#fff"/><path d="M17 25.5h10" stroke="#fff"/></g></svg>
+<div class="brandName"><span class="wordmark">Racetrack_SpaceStack</span><h1>中山競馬場</h1></div>
+<span class="subttl">芝コース 3D</span>
+</div>
+<div class="actions">
+<button id="help" title="使い方・出典と精度" aria-label="使い方・出典と精度"><i data-i="info"></i><span>使い方と精度</span></button>
+<button id="export" title="画像・数値・3Dモデルを保存" aria-label="書き出す"><i data-i="download"></i><span class="exportLabel">書き出す</span></button>
+<button id="share" class="primary" title="この地点の共有・QRコード"><i data-i="share"></i>共有</button>
+</div>
+</header>
+<noscript>立体模型を操作するには、ブラウザのJavaScriptを有効にしてください。</noscript>
+<div class="shell">
+<div class="upper">
+<section id="stage" class="stage" aria-label="芝コース全周の3Dモデル">
+<canvas id="gl"></canvas><canvas id="flat" hidden></canvas><canvas id="overlay" aria-label="走路を押して選択。1本指で回転、2本指で移動・拡大。マウスはドラッグとホイール。"></canvas>
+<div id="loading" class="busy"><div id="loadmsg" role="status">コースを読み込んでいます…</div></div>
+<div class="tools">
+<div class="row">
+<div id="viewMode" class="switch" role="group" aria-label="視点"><button data-v="3" aria-pressed="true"><i data-i="cube"></i>立体</button><button data-v="2" aria-pressed="false"><i data-i="plan"></i>真上</button></div>
+<button class="layersBtn" id="layers" aria-label="表示項目" aria-controls="layerPanel" aria-expanded="false"><i data-i="layers"></i><span>表示</span></button>
+<button class="layersBtn" id="gateBtn" aria-label="仮柵ごとの発走地点や曲がり方を比較" title="仮柵ごとの発走地点や曲がり方を比較"><i data-i="gate"></i><span><span class="wideLabel">仮柵</span>比較</span></button>
+</div>
+<label class="relief"><i data-i="mount"></i>高さ<select id="scale" aria-label="高さの表示倍率"><option value="1">実寸比</option><option value="5">5倍</option><option value="10" selected>10倍</option><option value="15">15倍</option></select></label>
+</div>
+<div id="layerPanel" class="toolbox" hidden>
+<label><input type="checkbox" id="routeVisible" checked>選択した経路</label>
+<label><input type="checkbox" id="showLabels" checked>コーナーと発着点</label>
+<label><input type="checkbox" id="showDist">残り200 mごとの目印</label>
+<label><input type="checkbox" id="showRails" checked>柵</label>
+<label><input type="checkbox" id="scenery" checked>スタンド・樹木など</label>
+</div>
+<div class="stageHint"><b id="legend"><i class="legendLine"></i><span id="hint">選択経路</span></b><span class="long" id="gesture">ドラッグで回転　ホイールで拡大　走路をクリックして移動</span><span id="touchTip">1本指で回転</span><span id="cameraLabel"></span></div>
+<div class="zoom">
+<button id="minus" aria-label="縮小" title="縮小"><i data-i="minus"></i></button>
+<button id="plus" aria-label="拡大" title="拡大"><i data-i="plus"></i></button>
+<button id="reset" aria-label="視点を戻す" title="視点を戻す"><i data-i="reset"></i></button>
+<button id="expand" aria-label="全画面表示" title="全画面表示"><i data-i="full"></i></button>
+</div>
+</section>
+<aside id="detail">
+<section class="config">
+<label class="field"><span class="smalltitle">距離・経路</span><span class="pick"><select id="route" aria-label="距離・経路">
+<optgroup label="全周"><option value="-1">内回り 1周</option><option value="-2">外回り 1周</option></optgroup>
+<optgroup label="芝の発走距離">
+<option value="1200">1,200 m ｜ 外回り</option><option value="1600">1,600 m ｜ 外回り</option><option value="1800">1,800 m ｜ 内回り</option><option value="2000">2,000 m ｜ 内回り</option><option value="2200">2,200 m ｜ 外回り</option><option value="2500" selected>2,500 m ｜ 有馬記念</option><option value="2600">2,600 m ｜ 外回り</option><option value="3200">3,200 m ｜ 外→内</option><option value="3600">3,600 m ｜ 内回り</option><option value="4000">4,000 m ｜ 外回り</option>
+</optgroup></select><i data-i="down"></i></span></label>
+<div class="row rails"><span class="smalltitle">仮柵</span><div class="switch" id="rails" aria-label="使用コース" role="group"><button data-r="0" aria-pressed="true">A</button><button data-r="1" aria-pressed="false">B</button><button data-r="2" aria-pressed="false">C</button></div></div>
+<div class="railinfo"><span id="railNote">最内柵</span><i></i><span>内 <strong id="inL"></strong> m</span><i></i><span>外 <strong id="outL"></strong> m</span></div>
+</section>
+<div class="hair"></div>
+<section class="probe">
+<div class="row between"><h2 id="section">4角付近</h2><button class="light" id="focus" aria-pressed="false"><i data-i="focus"></i><span>この地点へ</span></button><button id="fold" class="light" aria-expanded="true" aria-controls="reading passage values quick"><span>詳細を閉じる</span><i data-i="down"></i></button></div>
+<div class="row reading" id="reading"><label class="distText">残り<input type="number" id="remain" min="0" max="2500" step="any" value="420" aria-label="ゴールまでの残り距離を入力" inputmode="decimal"><span id="remanUnit">m</span></label>
+<div class="nudge"><button id="back" aria-label="残り距離を10メートル減らす">−10</button><button id="next" aria-label="残り距離を10メートル増やす">＋10</button></div></div>
+<div id="passage"><span id="passNote"></span><button class="light" id="passToggle" hidden></button></div>
+</section>
+<div class="hair"></div>
+<section class="metrics" id="values" aria-label="選択地点の数値">
+<div class="metric"><span><i data-i="mount"></i>ゴールとの高低差</span><div><span id="heightV" class="val"></span><span class="unit">m</span></div></div>
+<div class="metric"><span><i data-i="slope"></i>平均勾配</span><span class="tag" id="gradeTag"></span><div><span id="gradeV" class="val"></span><span class="unit">%</span></div></div>
+<div class="metric"><span><i data-i="turn"></i>曲率半径</span><span class="tag" id="radiusTag"></span><div><span id="radiusV" class="val"></span><span class="unit" id="radiusUnit">m</span></div></div>
+<p class="note" id="method">勾配は前後25m、曲率半径は前後50mから推定。</p>
+</section>
+<div class="shortcuts" id="quick"></div>
+</aside>
+</div>
+<section class="profile">
+<div class="profileTop">
+<div class="row"><button id="play" class="primary" title="経路を一定速度でたどる" aria-label="経路を再生"><i data-i="play"></i></button><h2 id="chartTitle">高低断面</h2><span id="trackCaption"></span></div>
+<div class="chartActions"><button id="measure" aria-controls="rangeTools" aria-expanded="false" title="区間の高低差と勾配を表示"><i data-i="interval"></i>区間</button><div class="switch" id="chartSwitch" role="group" aria-label="グラフの種類"><button aria-pressed="true" data-tab="h">高低</button><button aria-pressed="false" data-tab="g">勾配</button><button aria-pressed="false" data-tab="k">曲率</button></div></div>
+</div>
+<div id="rangeTools" hidden>
+<div class="row rangePick"><span>残り</span><input aria-label="区間の始点の残り距離" id="rangeA" type="number" min="0" step="any" inputmode="decimal"><span>→</span><input aria-label="区間の終点の残り距離" id="rangeB" type="number" min="0" step="any" inputmode="decimal"><span>m</span></div>
+<div id="rangeValues" role="status"></div>
+<div class="rangeActions"><button id="nearby" title="現在地の前後50mに合わせる">前後50 m</button><button id="hillSpan">急坂</button><button id="toMiddle">中央へ</button></div>
+</div>
+<div id="profileBox"><canvas id="profile" aria-label="残り距離別の高低・勾配・曲率。クリックまたはドラッグで地点を選択"></canvas><input type="range" id="seek" min="0" max="2500" step="1" aria-label="スタートからの距離"></div>
+</section>
+</div>
+<footer class="foot"><div>JRA公表値と国土地理院の空中写真を基に作成した非公式の模式図です。<span class="long"> 柵・発走位置・地形は推定です。</span></div><div class="row"><span>出典</span> <a href="https://www.jra.go.jp/facilities/race/nakayama/course/index.html" target="_blank" rel="noopener">JRA</a> ／ <a href="https://maps.gsi.go.jp/#17/35.725/139.962/" target="_blank" rel="noopener">国土地理院</a></div></footer>
+</main>
+<div id="toast" hidden role="status"></div><span id="announcement" aria-live="polite" class="sr"></span>
+<dialog id="sharing" aria-labelledby="shareTitle">
+<div class="dialogHeader"><h2 id="shareTitle">この地点を共有</h2><button class="close" aria-label="閉じる"><i data-i="close"></i></button></div>
+<div class="body">
+<div class="shareCard"><h3 id="shareText"></h3><p id="sharePosition"></p></div>
+<p class="shareGuide">受け取った人は同じコースと地点を開けます。グラフ、測定区間、高さ、表示項目も引き継ぎます。</p>
+<input type="text" id="link" readonly aria-label="この地点の共有URL" spellcheck="false">
+<div class="row shareButtons"><button id="copyLink" class="primary"><i data-i="copy"></i>URLをコピー</button><button id="native" hidden><i data-i="share"></i>共有する</button></div>
+<p id="shareStatus" role="status"></p>
+<div class="qrRow"><img width="126" height="126" alt="中山競馬場の初期表示を開くQRコード" src="./assets/qr.png" loading="lazy"><div><h3>サイトのQRコード</h3><p>読み取ると初期画面が開きます。</p><a href="./assets/qr.png" download="Racetrack_SpaceStack_QR.png">QR画像を保存</a></div></div>
+</div></dialog>
+
+<dialog id="notes" aria-label="使い方と精度"><div class="dialogHeader"><h2>使い方と精度</h2><button class="close" aria-label="閉じる"><i data-i="close"></i></button></div>
+<div class="body">
+<section><h3>まずは最後の急坂を見てみよう</h3>
+<p>「区間」から「急坂」を選ぶと、残り180 mから70 mまでが紫色で示されます。「この地点へ」を押して走路を拡大し、「勾配」で坂の変化を確かめてみてください。</p>
+<p>スマホでは1本指で回転、2本指で移動、指を開閉して拡大・縮小。右下の矢印で視点を戻し、四隅のマークで全画面を切り替えます。</p></section>
+<section><h3>走路とグラフを連動させる</h3><p>走路をタップするか、グラフを横になぞって地点を選びます。残り距離は直接入力できます。同じ場所を複数回通る場合は、距離の下の切り替えボタンで別の通過回へ移動できます。「この地点へ」で選択地点を追い、「全体へ」で全周に戻ります。</p></section>
+<section><h3>仮柵を比べる</h3><p>上部の「仮柵比較」で、発走位置・同じ残り距離・同じ断面を切り替えます。同じ断面はAの測定線に垂直な方向にB・Cを対応させます。表のA・B・Cを押すと、その条件で地点を表示します。引き込み線での断面比較は保留します。表の半径の変動範囲は、写真・平滑化・計算区間などを変えた試算です。統計的な信頼区間ではありません。</p></section>
+<section><h3>区間の坂を測る</h3><p>グラフの「区間」を押し、始点と終点を残り距離で入力します。選択区間を地図では紫の縁取り、グラフでは紫の帯で示します。「前後50 m」は選択地点を中心に更新し、「急坂」は最後の残り180〜70mを選びます。区間勾配は終点と始点の相対高の差を区間長で割った値です。途中の起伏は高低断面で確認してください。</p></section>
+<section><h3>視点と高さ</h3><p>ドラッグで回転、右ドラッグまたはShift＋ドラッグで平行移動。ホイールかピンチで拡大します。高さの倍率は地形にだけ適用され、表示数値は常に実寸相当です。「真上」では平面形状を確認できます。経路の再生は一定速度で、レースの時計やラップは再現しません。</p></section>
+<section><h3>地点の共有と保存</h3><p>「共有」で、現在の地点を開くURLをコピーできます。端末が対応していれば共有先のアプリも選べます。カメラの回転角と拡大率は画面に合わせてリセットされます。QRコードは初期画面用です。</p>
+<p>下向きの矢印から画像・数値・3Dモデルを保存できます。ホーム画面に追加するときは、ブラウザの共有メニューや設定を使ってください。</p></section>
+<section><h3>公表値と距離の基準</h3><table><thead><tr><th>仮柵</th><th>Aから</th><th>内回り</th><th>外回り</th></tr></thead>
+<tbody><tr><td>A</td><td>最内</td><td>1,667.1 m</td><td>1,839.7 m</td></tr><tr><td>B</td><td>＋3 m</td><td>1,686.0 m</td><td>1,858.5 m</td></tr><tr><td>C</td><td>＋6 m</td><td>1,704.8 m</td><td>1,877.3 m</td></tr></tbody></table>
+<p>内柵の1m外を測定線とし、決勝線を固定。距離軸はJRAの一周距離と直線310mに合わせました。色の付いた線は測定線に沿った案内です。馬ごとの走行位置は含みません。発走地点は逆算した候補で、引き込み線やゲートは特に不確実です。距離と柵の全組み合わせでの開催を示すものではありません。</p></section>
+<section><h3>坂とカーブの読み方</h3><p>全体の高低差5.3m、決勝線前の残り180〜70mの上り2.2m、最大勾配2.24%を反映しています。表示勾配は前後25mずつの平均です。引き込み線の始端では経路内だけで算出します。曲率は前後50mずつの3点で推定し、値が大きいほど急です。半径は小さいほど急です。</p><p>推定条件を変えると半径が大きく動く地点には「変動大」を付け、分岐・合流や引込線では判定を保留します。経路の色は、勾配の絶対値が0.1%以下のとき、ほぼ平坦として表示します。曲率図は灰色の破線が保留、茶色が変動大です。コース上の曲率の色は6 km⁻¹（半径約167m）で分けた目安です。コーナー名は位置の目安。横断勾配は不明で、測量や個体の走行距離・消耗の断定には使えません。</p></section>
+<section><h3>推定精度と不明点</h3><p>6周路の周長と30通りの発走距離は、公表値に合わせた平面上の計算で、差はいずれも0.1 m以内です。これは計算の整合性の確認で、実際の位置精度を表す数値ではありません。決勝線の現地座標、柵の細かな形状、ゲートの設置位置は未確認です。</p><p>標高はゴールを0 mとする相対値です。坂の間の高さは補間しているため、実際の細かな起伏とは異なります。画面の高さは初期状態で10倍、書き出す3Dモデルは実寸比です。</p></section>
+<section><h3>出典とライセンス</h3><p><a href="https://www.jra.go.jp/facilities/race/nakayama/course/index.html" target="_blank" rel="noopener">JRA 中山コース紹介</a> ／ <a href="https://www.jra.go.jp/keiba/baba/overview/2026_4_nakayama.html" target="_blank" rel="noopener">使用コース</a> ／ <a href="https://www.jra.go.jp/company/about/law/pdf/07.pdf#page=23" target="_blank" rel="noopener">施行規程</a> ／ <a href="https://maps.gsi.go.jp/#17/35.725/139.962/" target="_blank" rel="noopener">地理院タイル</a></p><p class="credits">国土地理院の空中写真（2019年撮影を優先）を加工し、JRA公表の寸法に合わせて模式化しました。国土地理院の標高タイル（DEM5A）は照合用です。ダート、建物、樹木、内馬場は位置の目印です。測量には使えません。</p><p class="credits">立体描画には Three.js を使用しています。<a href="./assets/LICENSE-three.txt" target="_blank" rel="noopener">MITライセンス</a></p></section>
+</div></dialog>
+<dialog id="exports" aria-label="書き出す"><div class="dialogHeader"><h2>書き出す</h2><button class="close" aria-label="閉じる"><i data-i="close"></i></button></div>
+<div class="body">
+<button class="download" id="saveImage"><i data-i="plan"></i><span>現在のビューを画像に保存<small>PNG ／ 3D表示とグラフ・選択地点</small></span></button>
+<button class="download" id="saveTable"><i data-i="list"></i><span>選んだ経路の数値を保存<small>CSV ／ 10mごと、比較点、通過点、発着点</small></span></button>
+<button class="download" id="saveGLB"><i data-i="cube"></i><span>3Dモデルを保存<small>GLB ／ 選択中の柵、実寸比、全周</small></span></button>
+<button class="download" id="copy"><i data-i="copy"></i><span>選択地点の情報をコピー<small>コース・距離・相対高・勾配・曲率半径</small></span></button>
+</div></dialog>
+<dialog id="gateModal" aria-labelledby="gateTitle"><div class="dialogHeader"><h2 id="gateTitle">発走位置の比較</h2><button class="close" aria-label="閉じる"><i data-i="close"></i></button></div>
+<div class="body"><div class="switch" id="compareMode" role="group" aria-label="比較の基準"><button data-mode="gate">発走位置</button><button data-mode="remain">同じ残り距離</button><button data-mode="aligned">同じ断面</button></div>
+<canvas id="gateCanvas" aria-label="芝コースを真上から見た発走位置候補の比較。丸印が発走位置、線は進行方向です"></canvas>
+<table id="gateTbl"><thead><tr><th>仮柵</th><th>Aからの移動量</th><th>最初の決勝線まで</th><th>その後の距離</th></tr></thead><tbody></tbody></table>
+<p id="gateDest"></p><p id="gateExplain" class="note">丸印は測定線上で逆算した発走候補です。線は進行方向を示します。実際のゲート設置位置は未確認です。表のA・B・Cで経路を切り替えられます。</p></div></dialog>
+</body></html>
