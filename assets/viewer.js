@@ -1097,13 +1097,32 @@ function retry(message){
   b.textContent='再読み込み';b.onclick=()=>location.reload();box.append(b);
 }
 async function readScene(){
-  const compressed=typeof DecompressionStream==='function'&&typeof ReadableStream==='function';
-  const res=await window.sceneResponse;
-  if(!res)throw Error('scene offline');
-  if(!res.ok)throw Error('model '+res.status);
-  const result=compressed?await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():await res.arrayBuffer();
-  if(result.byteLength!==MODEL.size||new DataView(result).getUint32(0,true)!==0x46546c67)throw Error('model data');
-  return result;
+  function verified(buf){
+    if(buf.byteLength!==MODEL.size)throw Error('model length');
+    const head=new DataView(buf);
+    if(head.getUint32(0,true)!==0x46546c67||head.getUint32(4,true)!==2||head.getUint32(8,true)!==MODEL.size)throw Error('model data');
+    return buf
+  }
+  const response=await window.sceneResponse;
+  window.sceneResponse=null;
+  if(!response)throw Error('scene offline');
+  if(packed){
+    try{
+      if(!response.ok)throw Error('model '+response.status);
+      // Let HTTP decoding finish before unzipping the file. This also avoids
+      // sending a live network stream through two gzip decoders in WebKit.
+      const bytes=await response.arrayBuffer();
+      const payload=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return verified(await new Response(payload).arrayBuffer());
+    }catch{
+      // Browser or intermediary could not decode the packed file.
+      const raw=await fetch(MODEL.raw,{credentials:'same-origin'});
+      if(!raw.ok)throw Error('model '+raw.status);
+      return verified(await raw.arrayBuffer())
+    }
+  }
+  if(!response.ok)throw Error('model '+response.status);
+  return verified(await response.arrayBuffer())
 }
 
 // Tap or drag horizontally to select. Leave vertical swipes to the browser.
