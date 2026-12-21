@@ -401,6 +401,26 @@ function projectXYZ(x,y,z){
  return [tx+scale*(x*ct-z*sn),ty+scale*((x*sn+z*ct)*sp-y*cp)]
 }
 function viewPoint(p,extra=0,raise=0){return projectXYZ(p.x+extra*p.nx,p.y*Xf.sy+raise,p.z+extra*p.nz)}
+// Some WebKit compositors stop presenting a resized WebGL canvas even
+// though its framebuffer is intact. Use the same GPU render via the spare
+// 2D canvas only after the drawing buffer changes size on those engines.
+const mirrorResize= navigator.vendor==='Apple Computer, Inc.' || CSS.supports('-webkit-touch-callout','none');
+let renderSize='',mirrorContext=null;
+function presentResizedCanvas(gl){
+  const size=gl.width+'x'+gl.height;
+  if(renderSize&&renderSize!==size){
+    const mirror=$('flat');
+    if(!mirrorContext)mirrorContext=mirror.getContext('2d');
+    if(mirrorContext){
+      mirror.width=gl.width;mirror.height=gl.height;
+      mirror.hidden=false;gl.style.opacity='0';
+    }
+  }
+  renderSize=size;
+  if(!mirrorContext)return;
+  mirrorContext.clearRect(0,0,gl.width,gl.height);
+  mirrorContext.drawImage(gl,0,0);
+}
 function renderGL(){
  const {ct,sn,sp,cp,scale,tx,ty,sy}=Xf;
  if(renderer.domElement.width!==Math.floor(W*pixel)||renderer.domElement.height!==Math.floor(H*pixel)){
@@ -420,7 +440,8 @@ function renderGL(){
    }
  }
  shadowPlane.position.set(3,-2.89*sy-10.5,7);
- renderer.render(scene,camera)
+ renderer.render(scene,camera);
+ if(mirrorResize)presentResizedCanvas(renderer.domElement)
 }
 // Identical triangles and camera in a small software rasterizer if WebGL is not available.
 function renderSoft(){
