@@ -370,12 +370,45 @@ function init3(){
    gl.addEventListener('webglcontextlost',e=>{e.preventDefault();useSoftware();request(true);say('軽量表示に切り替えました')});
  }catch(e){useSoftware()}
 }
-let sampler=null;
-function useSoftware(){
- canGL=false;$('gl').hidden=true;$('flat').hidden=false;
- let c=document.createElement('canvas');c.width=tex.width;c.height=tex.height;let x=c.getContext('2d',{willReadFrequently:true});x.drawImage(tex,0,0);
- sampler=x.getImageData(0,0,c.width,c.height).data;
+// Bound texture and CPU fallback allocations independently of the model mesh.
+// The GLB, track coordinates, and inspection/export data remain untouched.
+let sampler=null,sampleWidth=0,sampleHeight=0;
+function smallerMap(source,maxWidth){
+  const c=document.createElement('canvas');
+  c.width=Math.min(maxWidth,source.width);
+  c.height=Math.max(1,Math.round(source.height*c.width/source.width));
+  const ctx=c.getContext('2d');
+  if(!ctx)throw Error('map canvas');
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,c.width,c.height);
+  return c
 }
+function limitMap(){
+  // Preserve the full map on larger desktops. Use a smaller texture on
+  // touch screens and WebKit to limit peak GPU upload and mipmap size.
+  if(!touchDevice.matches&&!lowPower&&!mirrorResize)return;
+  try{tex=smallerMap(tex,lowPower?1536:2048)}catch{}
+}
+function useSoftware(){
+  canGL=false;
+  const gl=$('gl');
+  gl.hidden=true;$('flat').hidden=false;
+  if(sampler)return;
+  gl.width=gl.height=1;
+  for(const size of [lowPower?1024:1536,768,384]){
+    let c=null;
+    try{
+      c=smallerMap(tex,size);
+      const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      sampleWidth=c.width;sampleHeight=c.height;sampler=data;
+      return
+    }catch{}finally{if(c)c.width=c.height=1}
+  }
+  // If even a tiny surface readback fails, keep geometry and routes usable.
+  sampler=new Uint8ClampedArray([140,179,105,255]);sampleWidth=sampleHeight=1;
+  say('地形を簡易表示しています')
+}
+
 function prep(){
  const top=st.v===2,theta=top?0:st.theta,pitch=top?Math.PI*.5:st.pitch;
  const ct=Math.cos(theta),sn=Math.sin(theta),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -478,8 +511,8 @@ function renderSoft(){
         if(depth<zbuf[o])continue;zbuf[o]=depth;
         if(uv){
           let j=T[i]*2,j1=T[i+1]*2,j2=T[i+2]*2;
-          let uu=(uv[j]*u+uv[j1]*v+uv[j2]*w)*tex.width|0,vv=(uv[j+1]*u+uv[j1+1]*v+uv[j2+1]*w)*tex.height|0;
-          let f=4*(vv*tex.width+uu);ri=sampler[f];gi=sampler[f+1];bi=sampler[f+2]
+          let uu=(uv[j]*u+uv[j1]*v+uv[j2]*w)*sampleWidth|0,vv=(uv[j+1]*u+uv[j1+1]*v+uv[j2+1]*w)*sampleHeight|0;
+          let f=4*(Math.min(vv,sampleHeight-1)*sampleWidth+Math.min(uu,sampleWidth-1));ri=sampler[f];gi=sampler[f+1];bi=sampler[f+2]
         }
         out[o*4]=ri*k;out[o*4+1]=gi*k;out[o*4+2]=bi*k;out[o*4+3]=255;
      }
@@ -626,7 +659,7 @@ function request(model=false){if(ready&&!st.play&&!dragging)later();dirty=dirty|
 function resize(){
  let a=$stage.getBoundingClientRect(),b=$('profileBox').getBoundingClientRect();
  W=Math.round(a.width);H=Math.round(a.height);chartW=Math.round(b.width);chartH=Math.round(b.height);
- pixel=Math.min(lowPower?1.5:2,Math.max(1,window.devicePixelRatio||1),Math.sqrt((lowPower?1800000:3800000)/Math.max(W*H,1)));request(true);
+ pixel=Math.min(lowPower?1.5:2,Math.max(1,window.devicePixelRatio||1),Math.sqrt((lowPower?1400000:mirrorResize?2200000:3800000)/Math.max(W*H,1)));request(true);
 }
 function setRem(x,force=false){
  if(!force)hasMoved=true;
@@ -1048,7 +1081,17 @@ function later(){
   clearTimeout(syncJob);
   if(ready&&!st.play) syncJob=setTimeout(remember,240)
 }
-window.addEventListener('pagehide',()=>{if(ready)remember()});
+window.addEventListener('pagehide',e=>{
+  if(ready)remember();
+  if(e.persisted||!ready)return;
+  // Relinquish the page's GPU and canvas storage when navigation is final.
+  stop();ready=false;cancelAnimationFrame(nextDraw);
+  renderer?.dispose();
+  for(const c of [$('gl'),$('flat'),over,profile,$('gateCanvas'),tex,shadowImg]){
+    if(c instanceof HTMLCanvasElement)c.width=c.height=1
+  }
+  sampler=null;
+});
 function refreshTips(){
   const top=st.v===2;
   $('gesture').textContent=touchDevice.matches?
@@ -1179,7 +1222,7 @@ async function init(){
  let view=doc.bufferViews[doc.images[0].bufferView];
  const url=URL.createObjectURL(new Blob([new Uint8Array(bytes,binary+view.byteOffset,view.byteLength)],{type:'image/jpeg'}));
  tex=new Image();tex.src=url;await tex.decode();URL.revokeObjectURL(url);
- shadowImg=makeShadow();init3();ready=true;
+ limitMap();shadowImg=makeShadow();init3();ready=true;
  new ResizeObserver(resize).observe($stage);new ResizeObserver(resize).observe($('profileBox'));window.addEventListener('resize',resize);
  $('loading').hidden=true;$('export').disabled=false;$('gateBtn').disabled=false;
  resize();draw();
