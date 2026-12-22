@@ -32,6 +32,8 @@ const fmt=(v,n=0)=>Number(v).toLocaleString('ja-JP',{minimumFractionDigits:n,max
 const len=v=>fmt(v,Math.abs(v-Math.round(v))>.01?1:0),signed=(x,n=2)=>(x>=.5*10**(-n)?'+':x<=-.5*10**(-n)?'−':'')+Math.abs(x).toFixed(n);
 const $stage=$('stage'),profile=$('profile'),pc=profile.getContext('2d'),over=$('overlay'),ctx=over.getContext('2d');
 const uiFont='"Yu Gothic UI",Meiryo,sans-serif', numFont='"Segoe UI",Arial,sans-serif';
+const single=!!TRACK.single, stride=single?1:2;
+const railNames=TRACK.railOffsets.map((_,i)=>String.fromCharCode(65+i)).join('');
 const st={r:0,m:TRACK.defaultRoute,rem:TRACK.initialPoint,tab:'h',v:3,relief:10,theta:-.105,pitch:.68,zoom:1,dx:0,dy:0,focus:false,play:false};
 let ready=false,timeID,lastMessage=0;
 function say(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timeID);timeID=setTimeout(()=>$('toast').hidden=true,2500)}
@@ -47,10 +49,10 @@ function lookup(loop,d){
   const f=k=>mix(a[k],b[k],t);
   return {d,x:f(1),z:f(2),y:f(3),nx:f(4),nz:f(5),w:f(6),g:f(7),k:f(8),flag:(t<.5?a:b)[9],minK:f(10),maxK:f(11),aRef:f(12)};
 }
-function loop(o){return DATA.loops[st.r*2+o]}
+function loop(o){return DATA.loops[st.r*stride+o]}
 let segs=[],D=0,rec,stations=[],active;
 function routeFor(rail){
- const loop=o=>DATA.loops[rail*2+o],segs=[];
+ const loop=o=>DATA.loops[rail*stride+o],segs=[];
  let rec=DATA.races[rail].find(v=>v.m===st.m);
  if(!rec){let o=-st.m-1;rec={o,first:loop(o).L,side:0,ext:0,d0:0,laps:[]}}
  const D=st.m<0?rec.first:st.m;
@@ -75,9 +77,11 @@ function samplePos(used,track=active){
  let d=clamp(s.l.L+used-s.end,0,s.l.L),dist=used-s.first;
  let p;
  if(s.ext>1e-6&&dist<s.ext){
+  if(rec.branch)p={...lookup(rec.branch,dist),d};else{
   let j=lookup(s.l,rec.d0),f=dist/s.ext;
   const alt=rec.side===1?lookup(DATA.loops[1],TRACK.branchStart-(s.ext-dist)):lookup(DATA.loops[0],DATA.loops[0].L-TRACK.straight-(s.ext-dist));
   p={...j,x:mix(rec.xyz[0],j.x,f),z:mix(rec.xyz[2],j.z,f),y:alt.y,k:0,g:alt.g,flag:3,minK:0,maxK:0,d};
+  }
   p.spur=1;
  }else p=lookup(s.l,d);
  p.lap=lap;p.o=s.o;p.used=used;p.rem=D-used;p.toFinish=s.end-used;
@@ -99,8 +103,8 @@ function area(p){
  if(p.used<.05&&st.m>0)return '発走地点';
  if(p.used<.05&&st.m<0)return '決勝線から出発';
  if(p.rem<.05)return 'ゴール';
- if(t<.1||d<.1)return '決勝線を通過';
  if(p.spur)return '引き込み線';
+ if(t<.1||d<.1)return '決勝線を通過';
  return TRACK.area(p);
 }
 function passages(p){
@@ -119,10 +123,10 @@ function passages(p){
 }
 function updateStatic(){
  refreshTips();
- $('inL').textContent=fmt(loop(0).L,1);$('outL').textContent=fmt(loop(1).L,1);
+ $('inL').textContent=fmt(loop(0).L,1);if(!single)$('outL').textContent=fmt(loop(1).L,1);
  $('railNote').textContent=st.r?'外へ '+TRACK.railOffsets[st.r]+' m':'最内柵';
  $('route').value=st.m;
- $('trackCaption').textContent='ABC'[st.r]+'コース　'+len(D)+' m　'+(TRACK.routeCaptions[st.m]||(segs.length>1?'決勝線を'+segs.length+'回通過':(rec.o?'外回り':'内回り')));
+ $('trackCaption').textContent=railNames[st.r]+'コース　'+len(D)+' m　'+(TRACK.routeCaptions[st.m]||(segs.length>1?'決勝線を'+segs.length+'回通過':(single?'左回り':rec.o?'外回り':'内回り')));
  all('#rails button').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.r===st.r));
  $('quick').replaceChildren();
  for(let [r,txt] of TRACK.shortcuts){
@@ -145,7 +149,7 @@ function updateNumbers(){
  $('remain').style.width=clamp((+st.rem.toFixed(1)).toString().length*(.98),2.5,6.1)+'ch';
  $('seek').value=p.used;$('seek').setAttribute('aria-valuetext','残り'+len(p.rem)+'メートル');
  $('back').disabled=p.rem<.01;$('next').disabled=p.used<.01;
- let label=p.o?'外回り':'内回り';
+ let label=single?(p.spur?'引込線（推定）':'左回り'):p.o?'外回り':'内回り';
  if(TRACK.usesOuterStart(st.m)&&p.lap===0&&p.toFinish<TRACK.homeJoin)label='共通区間';
  $('passNote').textContent=(segs.length>1?(p.lap===segs.length-1?'最終周':(p.lap+1)+'回目')+' · ':'')+label+'　'+(TRACK.usesOuterStart(st.m)&&p.lap===0?'決勝線まで '+len(p.toFinish)+' m':'通過 '+len(p.used)+' m');
  let alts=passages(p);
@@ -163,7 +167,7 @@ function updateNumbers(){
  $('radiusUnit').hidden=!good;
  $('radiusTag').textContent=['低曲率','推定','変動大','接続部'][p.flag];$('radiusTag').classList.toggle('warn',p.flag>=2);
  $('radiusTag').hidden=p.flag===0;
- $('method').textContent=p.flag===3?'引き込み線や分岐・合流付近では半径の評価を保留。':p.flag===2?'推定条件による変動が大きい地点です。':'勾配は前後25m、曲率半径は前後50mから推定。';
+ $('method').textContent=p.spur&&single?'引込線の起伏は地形からの推定。半径は保留。':p.flag===3?'引き込み線や分岐・合流付近では半径の評価を保留。':p.flag===2?'推定条件による変動が大きい地点です。':'勾配は前後25m、曲率半径は前後50mから推定。';
  all('#quick button').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.rem===st.rem));
  if(!st.play&&Date.now()-lastMessage>220){$('announcement').textContent='残り'+len(st.rem)+'メートル '+area(p)+'、相対高'+signed(p.y)+'メートル';lastMessage=Date.now()}
 }
@@ -190,7 +194,11 @@ function syncInterval(preset){
 }
 $('measure').onclick=()=>{stop();$('rangeTools').hidden=!$('rangeTools').hidden;syncInterval('near')};
 $('nearby').onclick=()=>{stop();syncInterval('near')};
-$('hillSpan').onclick=()=>{setRem(125);syncInterval('hill')};
+$('hillSpan').onclick=()=>{setRem((TRACK.climb[0]+TRACK.climb[1])/2);syncInterval('hill')};
+if(TRACK.backHill)$('backHill').onclick=()=>{
+ const [a,b]=TRACK.backHill.map(d=>+(loop(0).L-stationFromA(loop(0),d)).toFixed(1));
+ setRem((a+b)*.5);$('rangeA').value=a;$('rangeB').value=b;syncInterval()
+};
 $('toMiddle').onclick=()=>{if(interval)setRem((interval.A+interval.B)/2)};
 for(let id of ['rangeA','rangeB']){
  $(id).oninput=()=>syncInterval();
@@ -239,9 +247,14 @@ function chart(){
  const x=d=>x0+w*d/D,y=v=>y1-h*(v-low)/(high-low);
  // Show both climbs and each finish crossing.
  for(let s of segs){
+   if(TRACK.backHill){
+     const [lo,hi]=TRACK.backHill.map(v=>x(Math.max(s.first+s.ext,s.end-s.l.L+stationFromA(s.l,v))));
+     pc.fillStyle='#e0f1ed';pc.fillRect(lo,y0,hi-lo,h);
+     if(!small&&hi-lo>=40&&mode!=='g')text(pc,'向正面',(lo+hi)/2,y0+9,11,'#216857')
+   }
    let a=x(Math.max(s.first,s.end-TRACK.climb[0])),b=x(Math.max(s.first,s.end-TRACK.climb[1]));
    pc.fillStyle='#faf0d9';pc.fillRect(a,y0,b-a,h);
-   if(!small&&b-a>=32&&mode!=='g')text(pc,'急坂',(a+b)/2,y0+9,11,'#8B631D');
+   if(!small&&b-a>=32&&mode!=='g')text(pc,single?'直線坂':'急坂',(a+b)/2,y0+9,11,'#8B631D');
  }
  if(interval){
   let ax=x(interval.u),bx=x(interval.v);
@@ -269,7 +282,25 @@ function chart(){
  }
  mark(D,'0 m','right');
  let pts=stations.map(p=>[x(p.used),y(use(p))]);
- if(mode==='h'||mode==='k'){
+ if(single&&mode==='k'){
+   // A missing curvature estimate must not look like a straight segment.
+   for(let i=0;i<pts.length;){
+     const flag=stations[i].flag;let j=i+1;
+     while(j<pts.length&&stations[j].flag===flag)j++;
+     if(flag===3){
+       const l=i?(pts[i-1][0]+pts[i][0])/2:x0,r=j<pts.length?(pts[j-1][0]+pts[j][0])/2:x1;
+       pc.fillStyle='#dde4e5db';pc.fillRect(l,y0,r-l,h);
+       for(const t of [l,r])line(pc,[[t,y0],[t,y1]],'#87999b',1,[3,3]);
+       if(r-l>28)text(pc,'保留',(l+r)/2,(y0+y1)/2,small?10:12,'#526468')
+     }else{
+       const seg=pts.slice(i,j+(j<pts.length&&stations[j].flag!==3?1:0));
+       pc.fillStyle=flag===2?'#dfb78142':'#95c9d54a';pc.beginPath();pc.moveTo(seg[0][0],y1);
+       for(const p of seg)pc.lineTo(...p);pc.lineTo(seg[seg.length-1][0],y1);pc.closePath();pc.fill();
+       line(pc,seg,flag===2?'#a16623':'#196883',2.15)
+     }
+     i=j
+   }
+ }else if(mode==='h'||mode==='k'){
    let grad=pc.createLinearGradient(0,y0,0,y1);
    grad.addColorStop(0,mode==='h'?'#80c78eb5':'#68a8bcb0');grad.addColorStop(1,mode==='h'?'#c9e8cc40':'#c7e4eb50');
    pc.beginPath();pc.moveTo(x0,y1);for(let p of pts)pc.lineTo(p[0],p[1]);pc.lineTo(x1,y1);pc.closePath();pc.fillStyle=grad;pc.fill();
@@ -305,7 +336,7 @@ function chart(){
  if(!small&&x0+102<bx)text(pc,st.m>0?'スタート':'決勝線から',x0,13,11.5,'#587167','left',600);
  if(!small&&x1-72>bx+bw)text(pc,'ゴール',x1,13,11.5,'#587167','right',600);
  line(pc,[[xp,y0-4],[xp,y1+1]],'#D96528',1.6);
- circ(pc,xp,yp,5,'#e36628','white',2);
+ if(!(single&&mode==='k'&&now.flag===3))circ(pc,xp,yp,5,'#e36628','white',2);
  rect(pc,bx,2,bw,22,6,'#BE4B18');text(pc,badge,bx+bw/2,13,12,'white','center',600);
 }
 
@@ -333,9 +364,9 @@ function visible(obj){
  return true
 }
 function makeShadow(){
- const c=document.createElement('canvas');c.width=1024;c.height=820;let s=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=1200;c.height=820;let s=c.getContext('2d');
  s.filter='blur(14px)';s.fillStyle='rgba(28,63,55,.25)';s.beginPath();
- for(let p of FOOTPRINT)s.lineTo(p[0]+512,p[1]+410);s.closePath();s.fill();
+ for(let p of FOOTPRINT)s.lineTo(p[0]+600,p[1]+410);s.closePath();s.fill();
  s.filter='blur(4px)';s.fillStyle='rgba(17,44,36,.12)';s.fill();
  return c
 }
@@ -365,7 +396,7 @@ function init3(){
      ob.mesh.frustumCulled=false;scene.add(ob.mesh);
    }
    const map=new T.CanvasTexture(shadowImg);
-   shadowPlane=new T.Mesh(new T.PlaneGeometry(1024,820),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide}));
+   shadowPlane=new T.Mesh(new T.PlaneGeometry(1200,820),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide}));
    shadowPlane.rotation.x=-Math.PI/2;scene.add(shadowPlane);canGL=true;
    gl.addEventListener('webglcontextlost',e=>{e.preventDefault();useSoftware();request(true);say('軽量表示に切り替えました')});
  }catch(e){useSoftware()}
@@ -832,12 +863,12 @@ for(let el of all('dialog')){
 }
 function download(blob,suffix,base){
  let a=document.createElement('a');const url=URL.createObjectURL(blob);
- a.href=url;a.download=(base||TRACK.file+'_'+('ABC'[st.r])+'_'+(st.m>0?st.m+'m':st.m===-1?'inner':'outer'))+suffix;
+ a.href=url;a.download=(base||TRACK.file+'_'+(railNames[st.r])+'_'+(st.m>0?st.m+'m':single?'lap':st.m===-1?'inner':'outer'))+suffix;
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),40000);$('exports').close()
 }
 function summary(){
  let p=current(),r=radius(p);
- return TRACK.name+'芝'+(st.m>0?len(D)+'m':st.m===-1?'内回り1周':'外回り1周')+' '+('ABC'[st.r])+'コース ／ 残り'+len(st.rem)+'m　'+area(p)+' ／ 相対高 '+signed(p.y)+'m ／ 平均勾配 '+signed(p.g)+'% ／ 曲率半径 '+(isFinite(+r)?'約'+r+'m':r)+(p.flag===2?'（変動大）':'')+'　※推定値'
+ return TRACK.name+'芝'+(st.m>0?len(D)+'m':single?'左回り1周':st.m===-1?'内回り1周':'外回り1周')+' '+(railNames[st.r])+'コース ／ 残り'+len(st.rem)+'m　'+area(p)+' ／ 相対高 '+signed(p.y)+'m ／ 平均勾配 '+signed(p.g)+'% ／ 曲率半径 '+(isFinite(+r)?'約'+r+'m':r)+(p.flag===2?'（変動大）':'')+'　※推定値'
 }
 $('copy').onclick=async()=>{
  const s=summary();
@@ -848,17 +879,23 @@ $('saveTable').onclick=()=>{
  const rows=[[TRACK.name+'芝','仮柵','選択距離m','経過m','残りm','通過区間番号','区間','次の決勝線までm','推定X_m','相対高Y_m','推定Z_m','平均勾配pct','推定曲率_1km','推定半径_m','曲率の扱い','感度半径下端_m','感度半径上端_m','同断面のA周回残り_m']];
  const ds=[0,D,...segs.map(s=>s.end),rec.ext];
  for(let v=10;v<D;v+=10)ds.push(v);
- for(let s of segs)for(let m of TRACK.exportMarks)if(s.end-m>s.first)ds.push(s.end-m);
+ for(let s of segs){
+   for(let m of TRACK.exportMarks)if(s.end-m>s.first)ds.push(s.end-m);
+   if(TRACK.backHill)for(let m of TRACK.backHill){
+     const u=s.end-s.l.L+stationFromA(s.l,m);
+     if(u>s.first+s.ext)ds.push(u)
+   }
+ }
  for(let u of [...new Set(ds.map(x=>+x.toFixed(3)))].sort((a,b)=>a-b)){
   let p=position(u);
-  rows.push([st.m>0?'距離別':(st.m===-1?'内1周':'外1周'),'ABC'[st.r],D,+u.toFixed(3),+p.rem.toFixed(3),1+p.lap,p.spur?'引き込み線':p.o?'外':'内',+p.toFinish.toFixed(3),p.x.toFixed(3),p.y.toFixed(3),p.z.toFixed(3),p.g.toFixed(3),p.flag===3?'':p.k.toFixed(3),p.k>1&&p.flag!==3?(1000/p.k).toFixed(1):'',['低曲率','区間比較可','変動大','接続部保留'][p.flag],p.flag!==3&&p.k>1&&p.maxK>1?(1000/p.maxK).toFixed(1):'',p.flag!==3&&p.k>1&&p.minK>1?(1000/p.minK).toFixed(1):'',p.spur?'':(DATA.loops[p.o].L-p.aRef).toFixed(3)])
+  rows.push([st.m>0?'距離別':(single?'芝1周':st.m===-1?'内1周':'外1周'),railNames[st.r],D,+u.toFixed(3),+p.rem.toFixed(3),1+p.lap,p.spur?'引き込み線':single?'主周路':p.o?'外':'内',+p.toFinish.toFixed(3),p.x.toFixed(3),p.y.toFixed(3),p.z.toFixed(3),p.g.toFixed(3),p.flag===3?'':p.k.toFixed(3),p.k>1&&p.flag!==3?(1000/p.k).toFixed(1):'',['低曲率','区間比較可','変動大','接続部保留'][p.flag],p.flag!==3&&p.k>1&&p.maxK>1?(1000/p.maxK).toFixed(1):'',p.flag!==3&&p.k>1&&p.minK>1?(1000/p.minK).toFixed(1):'',p.spur?'':(DATA.loops[p.o].L-p.aRef).toFixed(3)])
  }
  download(new Blob(['\uFEFF',rows.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),'.csv')
 };
 $('saveGLB').onclick=()=>{
  // Repack just the chosen scene, including only its texture and vertex buffers.
  const obj=JSON.parse(JSON.stringify(doc)),selected=doc.scenes[st.r].nodes;
- obj.scenes=[obj.scenes[st.r]];obj.scene=0;obj.extras.rail='ABC'[st.r];
+ obj.scenes=[obj.scenes[st.r]];obj.scene=0;obj.extras.rail=railNames[st.r];
  obj.nodes=selected.map(i=>obj.nodes[i]);obj.meshes=selected.map(i=>obj.meshes[doc.nodes[i].mesh]);
  obj.scenes[0].nodes=obj.nodes.map((n,i)=>n.mesh=i);
  obj.accessors=[];obj.bufferViews=[];
@@ -884,7 +921,7 @@ $('saveGLB').onclick=()=>{
  let v=new DataView(b.buffer);
  [0x46546c67,2,28+size+total,size,0x4e4f534a].forEach((p,i)=>v.setUint32(i*4,p,true));
  b.set(head,20);v.setUint32(20+size,total,true);v.setUint32(24+size,0x004e4942,true);
- download(new Blob([b,...chunks],{type:'model/gltf-binary'}),'.glb',TRACK.file+'_'+('ABC'[st.r]))
+ download(new Blob([b,...chunks],{type:'model/gltf-binary'}),'.glb',TRACK.file+'_'+(railNames[st.r]))
 };
 $('saveImage').onclick=()=>{
  hover=null;dirty=true;draw();
@@ -892,7 +929,7 @@ $('saveImage').onclick=()=>{
  let h=H*w/W,gh=chartH*w/chartW;
  s.width=Math.round(w*ratio);s.height=Math.round((h+gh+138)*ratio);
  c.scale(ratio,ratio);c.fillStyle='#fff';c.fillRect(0,0,w,h+gh+150);
- text(c,TRACK.name+'競馬場　芝 '+len(D)+'m　'+('ABC'[st.r])+'コース',18,24,17,'#164935','left',700);
+ text(c,TRACK.name+'競馬場　芝 '+len(D)+'m　'+(railNames[st.r])+'コース',18,24,17,'#164935','left',700);
  text(c,(st.v===2?'平面':'高さ '+st.relief+'倍')+' ・ '+$('chartTitle').textContent,w-18,24,13,'#425d51','right');
  text(c,summary(),18,51,w<850?11:12,'#435d53','left');
  if(interval){
@@ -903,10 +940,10 @@ $('saveImage').onclick=()=>{
  c.fillStyle='#eef4ee';c.fillRect(0,70,w,h);
  c.drawImage($(canGL?'gl':'flat'),0,70,w,h);c.drawImage(over,0,70,w,h);
  c.drawImage(profile,0,h+83,w,gh);
- text(c,'Racetrack_SpaceStack  ｜  JRA公表値・国土地理院の空中写真を加工。位置・形状は推定。',16,h+gh+114,12,'#567060','left');
+ text(c,'Racetrack_SpaceStack  ｜  JRA公表値・国土地理院の空中写真等を加工。位置・形状は推定。',16,h+gh+114,12,'#567060','left');
  s.toBlob(b=>{if(b)download(b,'.png')},'image/png')
 };
-const gateColors=['#07593c','#1853a6','#892769'];
+const gateColors=['#07593c','#1853a6','#892769','#9a4c0d'];
 let compareMode='gate',compareRows=[];
 function stationFromA(l,a){
  const tab=l.p;let i=0,j=tab.length-1;
@@ -915,7 +952,7 @@ function stationFromA(l,a){
 }
 function comparePoints(){
  let p=current();
- return [0,1,2].map(rail=>{
+ return TRACK.railOffsets.map((_,rail)=>{
   let t=routeFor(rail),used=0;
   if(compareMode==='remain')used=t.D-st.rem;
   if(compareMode==='aligned'){
@@ -944,7 +981,7 @@ function gatePlot(){
  const rows=compareRows=comparePoints();
  const available=rows.filter(Boolean);
  if(!available.length)return;
- $('gateTitle').textContent=(st.m>0?'芝 '+len(st.m)+' m':st.m===-1?'芝 内回り1周':'芝 外回り1周')+' ｜ 仮柵比較';
+ $('gateTitle').textContent=(st.m>0?'芝 '+len(st.m)+' m':single?'芝 左回り1周':st.m===-1?'芝 内回り1周':'芝 外回り1周')+' ｜ 仮柵比較';
  for(let b of all('#compareMode button')){
    b.disabled=b.dataset.mode==='gate'?st.m<0:b.dataset.mode==='aligned'&&!!base.spur;
    b.setAttribute('aria-pressed',b.dataset.mode===compareMode)
@@ -952,24 +989,24 @@ function gatePlot(){
  let table=$('gateTbl');table.classList.toggle('compare',!start);
  table.tHead.innerHTML=start?'<tr><th>仮柵</th><th>Aからの移動量</th><th>最初の決勝線まで</th><th>その後の距離</th></tr>':'<tr><th>仮柵</th><th>残り距離</th><th>平均勾配</th><th>曲率半径</th><th>半径の変動範囲</th></tr>';
  table.tBodies[0].innerHTML=rows.map((v,i)=>{
-  let key='<tr class="'+(i===st.r?'current':'')+'"><td><button type="button" data-g="'+i+'" '+(v?'':'disabled')+' aria-label="'+('ABC'[i])+'コースに切り替え" style="--color:'+gateColors[i]+'">'+('ABC'[i])+'</button></td>';
+  let key='<tr class="'+(i===st.r?'current':'')+'"><td><button type="button" data-g="'+i+'" '+(v?'':'disabled')+' aria-label="'+(railNames[i])+'コースに切り替え" style="--color:'+gateColors[i]+'">'+(railNames[i])+'</button></td>';
   if(!v)return key+'<td class="unseen" colspan="3">この経路の発走前</td><td>—</td></tr>';
   if(start)return key+'<td>'+(i?'外へ '+TRACK.railOffsets[i]+' m':'最内柵')+'</td><td>'+fmt(v.t.rec.first,1)+' m</td><td>'+(st.m===v.t.rec.first?'—':fmt(st.m-v.t.rec.first,1)+' m')+'</td></tr>';
   let p=v.p;
   return key+'<td>'+len(p.rem)+' m</td><td>'+signed(p.g)+' %</td><td>'+smallRadius(p)+'</td><td>'+rangeR(p)+'</td></tr>'
  }).join('');
  let no=base.lap===segs.length-1?'最終周':(base.lap+1)+'回目';
- const ref='基準は'+('ABC'[st.r])+'の'+(segs.length>1?no+'・':'')+'残り'+len(st.rem)+'m。';
+ const ref='基準は'+(railNames[st.r])+'の'+(segs.length>1?no+'・':'')+'残り'+len(st.rem)+'m。';
  $('gateDest').textContent=start?('決勝線を固定し、測定線で距離を逆算しました。'+(TRACK.gateDescriptions[st.m]||'')):ref+(aligned?'Aの測定線に垂直な同じ断面を比較します。この先にカーブがあると、外側ほど残り距離が長くなります。':'ゴールまでの残り距離をそろえています。仮柵によって、同じカーブでも指す場所がずれます。');
  if(!start){
    const k=available.map(v=>v.p).filter(p=>p.flag===1&&p.minK>1);
    if(k.length>=2&&Math.min(...k.map(v=>v.maxK))>=Math.max(...k.map(v=>v.minK)))$('gateDest').textContent+=' 半径の変動範囲が重なるため、柵ごとの小さな差は判定を保留します。';
  }
- $('gateExplain').textContent=(start?'丸印が発走候補です。実際のゲート設置位置は未確認です。':'丸印が比較地点です。※は推定条件による変動が大きい地点です。半径の変動範囲は写真・平滑化・計算区間などを変えた試算です。')+' 表のA・B・Cを押して、その地点を表示できます。';
+ $('gateExplain').textContent=(start?'丸印が発走候補です。実際のゲート設置位置は未確認です。':'丸印が比較地点です。※は推定条件による変動が大きい地点です。半径の変動範囲は写真・平滑化・計算区間などを変えた試算です。')+' 表の'+[...railNames].join('・')+'を押して、その地点を表示できます。';
  const c=$('gateCanvas'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight;
  canvas(c,w,h);
  const mid=(rows[1]||rows[st.r]||available[0]).p;
- let angle=Math.atan2(mid.nx,-mid.nz);
+ let angle=TRACK.left?Math.atan2(-mid.nx,mid.nz):Math.atan2(mid.nx,-mid.nz);
  let C=Math.cos(angle),S=Math.sin(angle);
  const toLocal=(x,z)=>[(x-mid.x)*C+(z-mid.z)*S,-(x-mid.x)*S+(z-mid.z)*C];
  const pts=available.map(v=>toLocal(v.p.x,v.p.z));
@@ -1002,13 +1039,18 @@ function gatePlot(){
  }
  for(let {sx,sy,col,rail:j} of anchors){
    const offset=Math.min(90,w*.205);
-   const bx=clamp(tight?w*.5+(j===1?-offset:offset):sx,18,w-18);
-   let by=tight?sy+(j===0?32:j===1?-25:-38):sy+(j===0?37:-37);
+   const bx=clamp(tight?w*.5+(single?(j%2?-offset:offset):(j===1?-offset:offset)):sx,18,w-18);
+   let by=tight?sy+(single?(j<2?-37:37):(j===0?32:j===1?-25:-38)):sy+(j%2===0?37:-37);
+   if(single&&!tight){
+     const near=anchors.filter(v=>Math.abs(v.sx-bx)<w*.85);
+     const hi=Math.min(...near.map(v=>v.sy)),lo=Math.max(...near.map(v=>v.sy));
+     by=j<2?hi-38:lo+38;
+   }
    if(bx>w-122&&by<51)by=51;
    if(bx<43+(scale<3?20:10)*scale&&by>h-51)by=h-51;
    by=clamp(by,26,h-19);
    line(g,[[sx,sy],[bx,by]],'#fff',3.6);line(g,[[sx,sy],[bx,by]],col,1.8);
-   circ(g,sx,sy,5.4,col,'#fff',2);circ(g,bx,by,13,col,'#fff',2);text(g,'ABC'[j],bx,by,14,'#fff','center',700,numFont)
+   circ(g,sx,sy,5.4,col,'#fff',2);circ(g,bx,by,13,col,'#fff',2);text(g,railNames[j],bx,by,14,'#fff','center',700,numFont)
  }
  const scaleM=scale<3?20:10,scaleW=scaleM*scale;
  rect(g,9,h-35,scaleW+20,28,5,'#ffffffed');line(g,[[19,h-17],[19,h-12],[19+scaleW,h-12],[19+scaleW,h-17]],'#274638',1.4);text(g,scaleM+' m',19+scaleW*.5,h-25,11,'#274638');
@@ -1029,17 +1071,32 @@ window.addEventListener('resize',gatePlot);
 const layerKeys = ['routeVisible','showLabels','showDist','showRails','scenery'];
 const chartKeys = {h:'elevation', g:'grade', k:'curve'};
 const query = new URL(location.href).searchParams;
-const base = new URL('./',location.href);
+const base = new URL('./',location.protocol==='file:'?document.querySelector('link[rel=canonical]').href:location.href);
 const touchDevice = matchMedia('(any-pointer:coarse)');
 const lowPower = (navigator.deviceMemory && navigator.deviceMemory <= 4)
   || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)
   || !!navigator.connection?.saveData;
 let syncJob, pseudoFull=false;
 
+// Short labels for narrow native distance pickers.
+if(single){
+ const pick=$('route'),captions=Array.from(pick.options,o=>o.textContent);
+ const compact=()=>{
+   const w=pick.clientWidth;
+   Array.from(pick.options,(o,i)=>{
+     const full=captions[i],value=Number(o.value);
+     const label=w<160&&value>0?full.split(' ｜ ')[0]+(value===2400&&w>=133?' ダービー':''):
+       w<196&&value>0?full.replace(' ｜ ',' ').replace('日本ダービー','ダービー').replace('ダイヤモンドS','長距離'):full;
+     if(o.textContent!==label)o.textContent=label
+   })
+ };
+ compact();window.addEventListener('resize',compact)
+}
 function readState(){
   const route=query.get('distance'), chosen=query.get('rail');
-  if (['A','B','C'].includes(chosen)) st.r='ABC'.indexOf(chosen);
-  if (route==='inner'||route==='outer') st.m=route==='inner'?-1:-2;
+  if (chosen?.length===1&&railNames.includes(chosen)) st.r=railNames.indexOf(chosen);
+  if(single&&route==='lap')st.m=-1;
+  else if (!single&&(route==='inner'||route==='outer')) st.m=route==='inner'?-1:-2;
   else if (DATA.races[st.r].some(a=>String(a.m)===route)) st.m=Number(route);
   if (query.get('view')==='top') st.v=2;
   if (['1','5','10','15'].includes(query.get('height'))) st.relief=Number(query.get('height'));
@@ -1058,8 +1115,8 @@ function readState(){
 }
 function linkForView(){
   const url=new URL(base), p=url.searchParams;
-  p.set('rail','ABC'[st.r]);
-  p.set('distance',st.m===-1?'inner':st.m===-2?'outer':String(st.m));
+  p.set('rail',railNames[st.r]);
+  p.set('distance',st.m===-1?(single?'lap':'inner'):st.m===-2?'outer':String(st.m));
   p.set('left',String(+st.rem.toFixed(2)));
   if(st.tab!=='h') p.set('chart',chartKeys[st.tab]);
   if(st.v===2) p.set('view','top');
@@ -1074,7 +1131,7 @@ let previousLink;
 function remember(){
   clearTimeout(syncJob);
   const link=linkForView();
-  if(!previousLink||link===previousLink)return;
+  if(location.protocol==='file:'||!previousLink||link===previousLink)return;
   try{history.replaceState(null,'',link);previousLink=link}catch{}
 }
 function later(){
@@ -1108,7 +1165,7 @@ $('fold').onclick=()=>{
 $('share').onclick=()=>{
   if(!D)return;
   stop();remember();
-  $('shareText').textContent=TRACK.name+'芝 '+(st.m>0?len(st.m)+' m':st.m===-1?'内回り 1周':'外回り 1周')+'　'+'ABC'[st.r]+'コース';
+  $('shareText').textContent=TRACK.name+'芝 '+(st.m>0?len(st.m)+' m':single?'左回り 1周':st.m===-1?'内回り 1周':'外回り 1周')+'　'+railNames[st.r]+'コース';
   $('sharePosition').textContent=area(current())+' ・ 残り '+len(st.rem)+' m ・ '+$('chartTitle').textContent;
   $('link').value=linkForView();
   $('shareStatus').textContent='';

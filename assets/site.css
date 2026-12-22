@@ -547,3 +547,40 @@ html.wide-mode header,html.wide-mode #detail,html.wide-mode .profile,html.wide-m
  .tools .relief{font-size:11px}
  .tools .layersBtn{padding-inline:7px}
 }
+
+/* Venue navigation stays available even with details folded. */
+.venues{display:inline-flex;align-items:center;gap:3px;background:#e3ece6;padding:3px;border-radius:12px;margin-inline-start:8px}
+.venues a{display:grid;place-items:center;min-width:66px;min-height:37px;border-radius:9px;text-decoration:none;font-size:15px;font-weight:650;color:#315848;letter-spacing:.045em;white-space:nowrap}
+.venues a:hover{background:#f9fffb}
+.venues a:focus-visible{outline:3px solid #196883;outline-offset:2px}
+.venues a[aria-current]{background:var(--green);color:white;box-shadow:0 1px 3px #11372730}
+.tokyo #rails{max-width:238px}
+.tokyo .rangeActions button{white-space:nowrap}
+@media(max-width:900px){
+ .venues{margin-inline-start:0}
+ .venues a{min-width:55px;min-height:38px}
+ .tokyo #rails{max-width:none}
+}
+@media(max-width:780px){
+ .brandName{position:absolute;clip-path:inset(50%);overflow:hidden;height:1px;width:1px;white-space:nowrap}
+ .venues a{min-width:58px}
+}
+@media(max-width:389px){
+ .venues a{min-width:48px;font-size:14px}
+ .venues{gap:1px}
+ .tokyo #rails button{min-width:35px;padding-inline:5px}
+ .tokyo #route{font-size:13px}
+ .tokyo .rangeActions{width:100%;display:grid;grid-template-columns:1.22fr repeat(3,1fr);gap:4px}
+ .tokyo .rangeActions button{padding-inline:2px;font-size:12px}
+}
+@media(max-width:345px){
+ .logo{height:30px;width:30px}
+ .brand{gap:4px}
+ .venues a{min-width:46px}
+ .tokyo #rails button{min-width:33px}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1000px){
+ .tokyo .config .rails>.smalltitle{display:none}
+ .tokyo .config #rails button{min-width:30px;padding-inline:5px}
+ .venues a{min-height:33px}
+}

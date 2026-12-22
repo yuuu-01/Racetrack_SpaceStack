@@ -29,19 +29,19 @@
 <link rel="manifest" href="./app.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
-<link rel="stylesheet" href="./assets/site.css?v=ecda374c3d97">
+<link rel="stylesheet" href="./assets/site.css?v=bbb74748093d">
 <script src="./assets/start.js?v=395de378f4d3" defer></script>
 <script src="./assets/three.min.js?v=9035d596c093" defer></script>
 <script src="./tracks/nakayama/venue.js?v=9de190b298bf" defer></script>
 <script src="./tracks/nakayama/course.js?v=ba17ee7afa29" defer></script>
-<script src="./assets/viewer.js?v=668e74137b9d" defer></script>
+<script src="./assets/viewer.js?v=8ae34e86977c" defer></script>
 </head>
 <body><main class="container">
 <header>
 <div class="brand">
 <svg width="43" height="43" viewBox="0 0 44 44" class="logo" aria-hidden="true"><rect width="44" height="44" fill="#106346" rx="13"/><g fill="none" transform="rotate(-18 22 22)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 22 17 13 Q21 8 27 12 L36 21" stroke="#a8da8d"/><rect x="7" y="18" width="30" height="15" rx="7.5" stroke="#fff"/><path d="M17 25.5h10" stroke="#fff"/></g></svg>
 <div class="brandName"><span class="wordmark">Racetrack_SpaceStack</span><h1>中山競馬場</h1></div>
-<span class="subttl">芝コース 3D</span>
+<nav class="venues" aria-label="競馬場を選択"><a href="./" aria-label="中山競馬場" aria-current="page">中山</a><a href="./tokyo/" aria-label="東京競馬場">東京</a></nav>
 </div>
 <div class="actions">
 <button id="help" title="使い方・出典と精度" aria-label="使い方・出典と精度"><i data-i="info"></i><span>使い方と精度</span></button>
@@ -137,6 +137,7 @@
 <section><h3>まずは最後の急坂を見てみよう</h3>
 <p>「区間」から「急坂」を選ぶと、残り180 mから70 mまでが紫色で示されます。「この地点へ」を押して走路を拡大し、「勾配」で坂の変化を確かめてみてください。</p>
 <p>スマホでは1本指で回転、2本指で移動、指を開閉して拡大・縮小。右下の矢印で視点を戻し、四隅のマークで全画面を切り替えます。</p></section>
+<section><h3>競馬場の切り替え</h3><p>画面上の「中山」「東京」で切り替えます。別の競馬場ではその初期経路を表示します。今の条件を残すには「共有」でURLをコピーしてください。</p></section>
 <section><h3>走路とグラフを連動させる</h3><p>走路をタップするか、グラフを横になぞって地点を選びます。残り距離は直接入力できます。同じ場所を複数回通る場合は、距離の下の切り替えボタンで別の通過回へ移動できます。「この地点へ」で選択地点を追い、「全体へ」で全周に戻ります。</p></section>
 <section><h3>仮柵を比べる</h3><p>上部の「仮柵比較」で、発走位置・同じ残り距離・同じ断面を切り替えます。同じ断面はAの測定線に垂直な方向にB・Cを対応させます。表のA・B・Cを押すと、その条件で地点を表示します。引き込み線での断面比較は保留します。表の半径の変動範囲は、写真・平滑化・計算区間などを変えた試算です。統計的な信頼区間ではありません。</p></section>
 <section><h3>区間の坂を測る</h3><p>グラフの「区間」を押し、始点と終点を残り距離で入力します。選択区間を地図では紫の縁取り、グラフでは紫の帯で示します。「前後50 m」は選択地点を中心に更新し、「急坂」は最後の残り180〜70mを選びます。区間勾配は終点と始点の相対高の差を区間長で割った値です。途中の起伏は高低断面で確認してください。</p></section>

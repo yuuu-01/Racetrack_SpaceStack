@@ -1,8 +1,8 @@
 {
-  "name": "中山競馬場 芝コース3D ｜ Racetrack_SpaceStack",
-  "short_name": "中山芝3D",
+  "name": "芝コース3D ｜ Racetrack_SpaceStack",
+  "short_name": "芝コース3D",
   "lang": "ja",
-  "description": "芝コースの地形を3Dとグラフで比較",
+  "description": "中山・東京の芝コースを立体模型とグラフで確認",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -21,6 +21,16 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "中山競馬場",
+      "url": "./"
+    },
+    {
+      "name": "東京競馬場",
+      "url": "./tokyo/"
     }
   ]
 }

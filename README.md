@@ -2,9 +2,15 @@
 
 [中山競馬場の芝コースを3Dで開く](https://yuuu-01.github.io/Racetrack_SpaceStack/)
 
-中山の内・外回りと10の発走距離を、A・B・Cコースで比べられます。PCとスマートフォンで同じURLを利用できます。
+[東京競馬場の芝コースを3Dで開く](https://yuuu-01.github.io/Racetrack_SpaceStack/tokyo/)
 
-## 最後の急坂を見る
+画面上の「中山」「東京」で競馬場を切り替えます。中山は内・外回りと10距離をA〜Cで、東京は左回り全周と9距離をA〜Dで確認できます。PCとスマートフォンで同じURLを利用できます。
+
+## 東京の二つの上り坂を比べる
+
+[芝2,400 mの直線坂](https://yuuu-01.github.io/Racetrack_SpaceStack/tokyo/?rail=A&distance=2400&left=380&chart=grade&span=460-300)を開き、「向正面」「直線坂」を順に押すと、選択区間の距離や上り幅を比べられます。[東京のQRコード](./tracks/tokyo/qr.png)は東京の初期画面を開きます。
+
+## 中山の最後の急坂を見る
 
 1. [芝2,500 mの急坂を開く](https://yuuu-01.github.io/Racetrack_SpaceStack/?rail=A&distance=2500&left=125&chart=grade&follow=1&span=180-70)か、画面の「区間」で「急坂」を選びます。
 2. グラフを横になぞると、選択地点が立体模型の上を動きます。1本指で回転、2本指で移動と拡大・縮小ができます。
@@ -14,14 +20,16 @@
 
 決勝線を固定し、内柵の1 m外側を基準に発走候補を逆算しています。高低断面はゴール基準の相対高で、初期表示の高さは10倍です。柵や発走位置、途中の標高や曲率は推定です。各馬の走行距離やラップを表すものではありません。
 
-この非公式の模式図は、[JRAのコース紹介](https://www.jra.go.jp/facilities/race/nakayama/course/index.html)と[馬場概要](https://www.jra.go.jp/keiba/baba/overview/2026_4_nakayama.html)の数値を参照し、[国土地理院](https://maps.gsi.go.jp/#17/35.725/139.962/)の空中写真を加工して作成しました。標高タイル DEM5A は照合に使用しました。走路以外の施設は目印です。測量には使用できません。
+中山の模式図は、[JRAのコース紹介](https://www.jra.go.jp/facilities/race/nakayama/course/index.html)と[馬場概要](https://www.jra.go.jp/keiba/baba/overview/2026_4_nakayama.html)の数値を参照し、[国土地理院](https://maps.gsi.go.jp/#17/35.725/139.962/)の空中写真を加工して作成しました。標高タイル DEM5A は照合に使用しました。走路以外の施設は目印です。測量には使用できません。
+
+東京は[JRAのコース紹介](https://www.jra.go.jp/facilities/race/tokyo/course/index.html)と[馬場概要](https://www.jra.go.jp/keiba/baba/overview/2026_2-3_tokyo.html)に基づき、[国土地理院](https://maps.gsi.go.jp/#17/35.665/139.485/)の空中写真（2008・2019年）と標高タイル DEM5A を加工しました。主周路の高低差は2.7 m。引き込み線の形や高さ、向正面の坂の範囲は推定です。詳細は各ページの「使い方と精度」に記載しています。
 
 ## ファイル構成
 
 GitHub Pagesで公開する静的サイトです。サーバー側の処理やAPIキーは不要です。
 
-- `index.html` に画面、使い方、出典を収録しています。
+- `index.html` と `tokyo/index.html` に画面、使い方、出典を収録しています。
 - `assets/` には共通の操作・表示処理、スタイル、配布用画像、[Three.jsとそのライセンス](./assets/LICENSE-three.txt)を配置しています。
-- `tracks/nakayama/` にはコース固有の設定、測定線と距離のデータ、3Dモデルがあります。`scene.bin` は `scene.glb` のgzip圧縮版です。通常の読み込みでは片方のみを取得します。
+- `tracks/nakayama/` と `tracks/tokyo/` にはコース固有の設定、測定線と距離のデータ、3Dモデルがあります。`scene.bin` は `scene.glb` のgzip圧縮版です。通常の読み込みでは片方のみを取得します。
 
 別の競馬場を追加する場合は、競馬場ごとに `tracks/` の下でデータと設定を分け、測定線・決勝線・経路・表示範囲・出典・精度を検証してから公開します。
