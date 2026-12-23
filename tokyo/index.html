@@ -29,12 +29,12 @@
 <link rel="manifest" href="../app.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
-<link rel="stylesheet" href="../assets/site.css?v=bbb74748093d">
-<script src="../tracks/tokyo/start.js?v=1be54b746ee4" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=a8d611a868c2">
+<script src="../tracks/tokyo/start.js?v=fdca61ace8ae" defer></script>
 <script src="../assets/three.min.js?v=9035d596c093" defer></script>
-<script src="../tracks/tokyo/venue.js?v=83f12a00cf50" defer></script>
-<script src="../tracks/tokyo/course.js?v=198bd046d771" defer></script>
-<script src="../assets/viewer.js?v=8ae34e86977c" defer></script>
+<script src="../tracks/tokyo/venue.js?v=2206c69f597a" defer></script>
+<script src="../tracks/tokyo/course.js?v=bc0c06acddc7" defer></script>
+<script src="../assets/viewer.js?v=b29715cc70a0" defer></script>
 </head>
 <body class="tokyo"><main class="container">
 <header>
@@ -118,7 +118,7 @@
 <div id="profileBox"><canvas id="profile" aria-label="残り距離別の高低・勾配・曲率。クリックまたはドラッグで地点を選択"></canvas><input type="range" id="seek" min="0" max="2400" step="1" aria-label="スタートからの距離"></div>
 </section>
 </div>
-<footer class="foot"><div>JRA公表値と国土地理院の空中写真・標高タイルを加工した非公式の模式図です。<span class="long"> 柵・発走位置・地形は推定です。</span></div><div class="row"><span>出典</span> <a href="https://www.jra.go.jp/facilities/race/tokyo/course/index.html" target="_blank" rel="noopener">JRA</a> ／ <a href="https://maps.gsi.go.jp/#17/35.665/139.485/" target="_blank" rel="noopener">国土地理院</a></div></footer>
+<footer class="foot"><div>JRA公表値と東京都の点群、国土地理院の資料を加工した非公式の模式図です。<span class="long"> 柵・発走位置・地形は推定です。</span></div><div class="row"><span>出典</span> <a href="https://www.jra.go.jp/facilities/race/tokyo/course/index.html" target="_blank" rel="noopener">JRA</a> ／ <a href="https://maps.gsi.go.jp/#17/35.665/139.485/" target="_blank" rel="noopener">国土地理院</a> ／ <a href="https://www.geospatial.jp/ckan/dataset/tokyopc-tama-2023" target="_blank" rel="noopener">東京都点群</a></div></footer>
 </main>
 <div id="toast" hidden role="status"></div><span id="announcement" aria-live="polite" class="sr"></span>
 <dialog id="sharing" aria-labelledby="shareTitle">
@@ -152,13 +152,18 @@
 <tr><td>D</td><td>9 m</td><td>2,139.6 m</td><td>22〜32 m</td></tr></tbody></table>
 <p>東京は左回りで、最後の直線は525.9 m。決勝線を固定し、内柵の1 m外に測定線を置きました。仮柵を外へ移すと、同じ距離でも発走候補が変わります。1,600・1,800・2,000 mはそれぞれ異なる引き込み線から合流します。全組み合わせでの施行や実際のゲート設置を示すものではありません。</p></section>
 <section><h3>坂とカーブの読み方</h3>
-<p>主周路の高低差は2.7 m。1コーナーから向正面半ばまでの下り約1.9 m、向正面の上り約1.5 m、最後の直線の残り460〜300 mでの上り約2 mを目安に、決勝線を0 mとして地形を補間しました。向正面の坂の境界は推定です。直線の上りはJRA-VANの解説にある2.1 mと差があり、ここではJRAの2 mを採用しました。引き込み線の高さは主周路より不確かで、周回の高低差の範囲を超える箇所があります。</p>
+<p>主周路の高低差は2.7 m。1コーナーから向正面半ばまでの下り約1.9 m、向正面の上り約1.5 m、最後の直線の残り460〜300 mでの上り約2 mを目安に、東京都の航空レーザ点群の地表を平滑化し、決勝線を0 mにそろえました。主周路の高さは各仮柵で同じ断面の値を使い、横断勾配は表していません。向正面の坂の境界は推定です。直線の上りはJRA-VANの解説にある2.1 mと差があり、ここではJRAの2 mを採用しました。引き込み線の高さは主周路より不確かで、周回の高低差の範囲を超える箇所があります。</p>
 <p>勾配は前後25 mずつの平均で、発走直後の引き込み線では経路内の点を使います。経路の色は±0.1%以内をほぼ平坦として示します。曲率は前後50 mずつの3点から計算し、値が大きいほど急です。経路は6 km⁻¹（半径約167 m）を境に色分けします。</p>
-<p>撮影年や平滑化、計算区間を変えると半径の差が大きい場所は「変動大」（茶色）、引き込み線と合流付近は「保留」（灰色の帯）です。保留区間の曲率はグラフやCSVに数値を出しません。</p></section>
+<p>主周路では、点群・オルソ画像の読み取り方、平滑化、前後30・50・70 mの計算区間を変えて比較しました。曲率の最大値が最小値の1.25倍以上になるか、ほぼ直線の目安（1 km⁻¹以下）をまたぐ場合は「変動大」です。数値の幅は計算条件による差で、測量誤差を示すものではありません。</p>
+<p>引き込み線と合流後70 m未満は、前後の計算に不確かな経路が入るため「保留」とし、曲率グラフは灰色の帯、CSVは空欄にします。同じ2コーナーでも、主周路を通る場合は曲率を表示します。</p></section>
+<section><h3>2コーナーを確かめる</h3>
+<p>芝1周または2,300 m以上で「2角側」を選び、「曲率」を押してください。Aコースでは残り1,603.1 mに移ります。「仮柵比較」で同じ断面を比べると、仮柵を外へ動かしたときの違いが分かります。</p>
+<p>東京都の点群で、A換算で決勝線から371〜600 mに約1 m間隔の全229区間で柵らしい反射を確認しました。全周の長さが最も合うCコースの内柵と仮定し、内側へ5 m戻してA測定線を推定しました。測量当日の使用柵は未確認です。直線上の約34 mは柵を追えないため、直線として補間しました。</p></section>
 <section><h3>推定精度と不明点</h3>
 <p>4周路と36通りの発走経路の平面長は、公表距離との差がいずれも0.1 m以内です。公表値を使って調整した計算の整合性を示します。現地での位置誤差は不明です。写真に写った柵の種類、決勝線の座標、ゲート位置、横断勾配や細かな起伏は確認できていません。</p>
 <p>高さの初期表示は10倍、書き出す3Dモデルは実寸比です。走路以外の建物・樹木・ダートなどは目印です。測量、個々の馬の走行距離や消耗の判定には使えません。</p></section>
 <section><h3>出典とライセンス</h3><p><a href="https://www.jra.go.jp/facilities/race/tokyo/course/index.html" target="_blank" rel="noopener">JRA 東京コース紹介</a> ／ <a href="https://www.jra.go.jp/keiba/baba/overview/2026_2-3_tokyo.html" target="_blank" rel="noopener">使用コース</a> ／ <a href="https://www.jra.go.jp/company/about/law/pdf/07.pdf#page=23" target="_blank" rel="noopener">施行規程</a> ／ <a href="https://sugo.jra-van.jp/sugotoku/crs/crs05t1800.html" target="_blank" rel="noopener">JRA-VAN 芝1,800 m</a> ／ <a href="https://sugo.jra-van.jp/sugotoku/crs/crs05t2000.html" target="_blank" rel="noopener">芝2,000 m</a></p>
+<p class="credits">東京都デジタルサービス局「<a href="https://catalog.data.metro.tokyo.lg.jp/dataset/t000029d0000000020" target="_blank" rel="noopener">東京都デジタルツイン 多摩地域点群データ</a>」の点群とオルソ画像を加工しました（<a href="https://www.geospatial.jp/ckan/dataset/tokyopc-tama-2023" target="_blank" rel="noopener">G空間情報センター</a>、<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）。東京都およびJRAの公式モデルではありません。</p>
 <p class="credits"><a href="https://maps.gsi.go.jp/#17/35.665/139.485/" target="_blank" rel="noopener">国土地理院</a>の空中写真（2008・2019年）と標高タイル（DEM5A）を加工し、JRAの公表寸法に合わせて模式化しました。<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル一覧</a></p>
 <p class="credits">立体描画には Three.js を使用しています。<a href="../assets/LICENSE-three.txt" target="_blank" rel="noopener">MITライセンス</a></p></section>
 </div></dialog>

@@ -10,6 +10,10 @@
 
 [芝2,400 mの直線坂](https://yuuu-01.github.io/Racetrack_SpaceStack/tokyo/?rail=A&distance=2400&left=380&chart=grade&span=460-300)を開き、「向正面」「直線坂」を順に押すと、選択区間の距離や上り幅を比べられます。[東京のQRコード](./tracks/tokyo/qr.png)は東京の初期画面を開きます。
 
+## 東京の2コーナーを見る
+
+[2角の曲率を表示](https://yuuu-01.github.io/Racetrack_SpaceStack/tokyo/?rail=A&distance=2400&left=1603.1&chart=curve&view=top)。主周路と引き込み線を分けて評価しています。引き込み線と合流後70 m未満では、推定経路の影響を受けるため曲率を保留します。
+
 ## 中山の最後の急坂を見る
 
 1. [芝2,500 mの急坂を開く](https://yuuu-01.github.io/Racetrack_SpaceStack/?rail=A&distance=2500&left=125&chart=grade&follow=1&span=180-70)か、画面の「区間」で「急坂」を選びます。
@@ -22,7 +26,7 @@
 
 中山の模式図は、[JRAのコース紹介](https://www.jra.go.jp/facilities/race/nakayama/course/index.html)と[馬場概要](https://www.jra.go.jp/keiba/baba/overview/2026_4_nakayama.html)の数値を参照し、[国土地理院](https://maps.gsi.go.jp/#17/35.725/139.962/)の空中写真を加工して作成しました。標高タイル DEM5A は照合に使用しました。走路以外の施設は目印です。測量には使用できません。
 
-東京は[JRAのコース紹介](https://www.jra.go.jp/facilities/race/tokyo/course/index.html)と[馬場概要](https://www.jra.go.jp/keiba/baba/overview/2026_2-3_tokyo.html)に基づき、[国土地理院](https://maps.gsi.go.jp/#17/35.665/139.485/)の空中写真（2008・2019年）と標高タイル DEM5A を加工しました。主周路の高低差は2.7 m。引き込み線の形や高さ、向正面の坂の範囲は推定です。詳細は各ページの「使い方と精度」に記載しています。
+東京は[JRAのコース紹介](https://www.jra.go.jp/facilities/race/tokyo/course/index.html)と[馬場概要](https://www.jra.go.jp/keiba/baba/overview/2026_2-3_tokyo.html)に基づき、[国土地理院](https://maps.gsi.go.jp/#17/35.665/139.485/)の空中写真（2008・2019年）と標高タイル DEM5A を加工しました。東京都デジタルサービス局「[東京都デジタルツイン 多摩地域点群データ](https://www.geospatial.jp/ckan/dataset/tokyopc-tama-2023)」の点群とオルソ画像を加工しています（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)）。観測した柵は周長に基づきC相当と仮定しています。主周路の高低差は2.7 m。引き込み線の形や高さ、向正面の坂の範囲は推定です。詳細は各ページの「使い方と精度」に記載しています。
 
 ## ファイル構成
 
