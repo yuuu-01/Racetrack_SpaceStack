@@ -4,7 +4,15 @@
 
 [東京競馬場の芝コースを3Dで開く](https://yuuu-01.github.io/Racetrack_SpaceStack/tokyo/)
 
-画面上の「中山」「東京」で競馬場を切り替えます。中山は内・外回りと10距離をA〜Cで、東京は左回り全周と9距離をA〜Dで確認できます。PCとスマートフォンで同じURLを利用できます。
+[京都競馬場の芝コースを3Dで開く](https://yuuu-01.github.io/Racetrack_SpaceStack/kyoto/)
+
+画面上の「中山」「東京」「京都」で競馬場を切り替えます。中山は内・外回りと10距離をA〜Cで、東京は左回り全周と9距離をA〜Dで確認できます。PCとスマートフォンで同じURLを利用できます。
+
+## 京都の淀の坂を比べる
+
+[外回り2,400 mの坂](https://yuuu-01.github.io/Racetrack_SpaceStack/kyoto/?rail=A&distance=2400&loop=outer&left=828&span=1180-828)を開き、「内外の坂・3〜4角」を押すと、高さ・勾配・曲率を残り距離で比較できます。内5経路、外8経路をA〜Dで選べます。[京都のQRコード](./tracks/kyoto/qr.png)は初期表示を開きます。
+
+[JRAの京都コース紹介](https://www.jra.go.jp/facilities/race/kyoto/course/index.html)と[馬場概要](https://www.jra.go.jp/keiba/baba/overview/2024_1-2_kyoto.html)に基づき、[国土地理院の全国最新写真と標高タイル](https://maps.gsi.go.jp/development/ichiran.html)を加工しました。写真は2020年撮影です。外4角は改修後の線形を確定できない区間で半径の表示を保留します。内1,100 m・外2,000 mの発走位置は公表距離からの逆算です。
 
 ## 東京の二つの上り坂を比べる
 
@@ -32,8 +40,8 @@
 
 GitHub Pagesで公開する静的サイトです。サーバー側の処理やAPIキーは不要です。
 
-- `index.html` と `tokyo/index.html` に画面、使い方、出典を収録しています。
+- `index.html`、`tokyo/index.html` と `kyoto/index.html` に画面、使い方、出典を収録しています。
 - `assets/` には共通の操作・表示処理、スタイル、配布用画像、[Three.jsとそのライセンス](./assets/LICENSE-three.txt)を配置しています。
-- `tracks/nakayama/` と `tracks/tokyo/` にはコース固有の設定、測定線と距離のデータ、3Dモデルがあります。`scene.bin` は `scene.glb` のgzip圧縮版です。通常の読み込みでは片方のみを取得します。
+- `tracks/nakayama/`、`tracks/tokyo/` と `tracks/kyoto/` にはコース固有の設定、測定線と距離のデータ、3Dモデルがあります。`scene.bin` は `scene.glb` のgzip圧縮版です。通常の読み込みでは片方のみを取得します。
 
 別の競馬場を追加する場合は、競馬場ごとに `tracks/` の下でデータと設定を分け、測定線・決勝線・経路・表示範囲・出典・精度を検証してから公開します。
