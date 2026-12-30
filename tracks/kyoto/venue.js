@@ -1,13 +1,13 @@
 // Heights and sensitivity flags are calculated offline. Chainages use the A reference column.
 const TRACK=Object.freeze({
  name:'京都',file:'Kyoto',single:false,left:false,defaultRoute:2400,initialPoint:828,
- distinctLoops:true,curvatureBands:true,holdLabel:'外4角',holdReason:'改修後の外4角は柵位置が不確かなため、半径は保留。',
- smallPitch:1.10,smallYawDelta:.13,maxHeight:4,axes:{h:[-1,4.5,[4,2,0]],g:[-3,3,[3,0,-3]],k:[0,10.5,[10,5,0]]},
+ distinctLoops:true,curvatureBands:true,refColor:'#b34911',holdLabel:'外4角',holdReason:'候補によって直線と曲線に分かれるため半径を保留。',
+ smallPitch:1.10,smallYawDelta:.13,maxHeight:4,axes:{h:[-1,4.5,[4,2,0]],g:[-3,3,[3,0,-3]],k:[0,11.5,[10,5,0]]},
  compare({loop,lookup,openDialog,rail,initial,left,go}){
    const $=id=>document.getElementById(id),slider=$('hillSlider'),colors=['#096c51','#8652a2'];
    const loops=[loop(0),loop(1)],rows=loops.map(l=>l.p.filter(q=>l.L-q[0]>=300&&l.L-q[0]<=1250));
    const signed=x=>(x>0?'+':'')+x.toFixed(2);
-   const sample=(o,r)=>{const p=lookup(loops[o],loops[o].L-r);p.o=o;if(this.holdAt(p))p.flag=3;return p};
+   const sample=(o,r)=>{const p=lookup(loops[o],loops[o].L-r);p.o=o;return p};
    $('hillHeading').textContent=rail+'コース ｜ 淀の坂と3〜4角';
    slider.value=left>=300&&left<=1250?Math.round(left):800;
    let mode=initial;
@@ -24,8 +24,8 @@ const TRACK=Object.freeze({
      if(mode==='k')s+=label(3,16,unit,'start');
      for(const r of [1200,1000,800,600,400])s+=label(x(r),195,r+'m');
      if(mode==='k'){
-       const held=rows[1].filter(q=>q[9]===3),a=x(loops[1].L-held[0][0]),b=x(loops[1].L-held.at(-1)[0]);
-       s+='<rect x="'+a+'" y="20" width="'+(b-a)+'" height="150" fill="#dae2e6" opacity=".84"/>'+label((a+b)/2,41,'外保留')
+       const points=rows[1].filter(q=>q[9]===4),a=x(loops[1].L-points[0][0]),b=x(loops[1].straight);
+       s+='<rect x="'+a+'" y="20" width="'+(b-a)+'" height="150" fill="#ffe4cf" opacity=".83"/>'+label((a+b)/2,155,'参考推定');
      }
      rows.forEach((list,o)=>{
        let d='',draw=false;
@@ -48,7 +48,7 @@ const TRACK=Object.freeze({
      let cursor='<path d="M'+x(r)+' 19 V170" stroke="#a2400e" stroke-width="1.7"/>';
      loops.forEach((l,o)=>{
        const p=sample(o,r);
-       const radius=p.flag===3?'保留':p.k<=1?'ほぼ直線':'約'+Math.round(1000/p.k)+' m'+(p.flag===2?' ※':'');
+       const radius=p.flag===3?'保留':p.flag===5?'直線':p.k<=1?'ほぼ直線':'約'+Math.round(1000/p.k)+' m'+(p.flag===4?'<small style="display:block;color:'+TRACK.refColor+'">参考推定<br>'+Math.round(1000/p.maxK)+'〜'+Math.round(1000/p.minK)+' m</small>':p.flag===2?' ※':'');
        if(mode!=='k'||p.flag!==3)cursor+='<circle cx="'+x(r)+'" cy="'+y(mode==='h'?p.y:mode==='g'?p.g:p.k)+'" r="6" fill="'+colors[o]+'" stroke="white" stroke-width="2"/>';
        $('hillValues'+o).innerHTML='<th scope="row">'+(o?'外':'内')+'</th><td>'+signed(p.y)+' m</td><td>'+signed(p.g)+'%</td><td>'+radius+'</td>';
        $('jump'+o).onclick=()=>jump(o,r)
@@ -79,7 +79,6 @@ const TRACK=Object.freeze({
  credit:'JRA公表値・国土地理院「全国最新写真」および標高タイル DEM1A・5Aを加工した推定図',
  shortCredit:'国土地理院の写真・標高タイルを加工、JRA公表値と照合',
  sourceUrl:'https://maps.gsi.go.jp/development/ichiran.html',
- holdAt(p){return p.o===1&&p.aRef>=1350.3-1e-6&&p.aRef<=1504.3+1e-6},
  usesOuterStart(){return false},
  corners(){return [[0,174,'1角','left'],[0,405,'2角','left'],[1,-794,'3角','right'],[1,-488,'4角','right']]},
  approximate(o,m){return (!o&&m===1100)||(o&&m===2000)},

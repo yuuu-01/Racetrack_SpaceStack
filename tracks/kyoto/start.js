@@ -1,6 +1,6 @@
 'use strict';
 const packed=typeof DecompressionStream==='function'&&typeof ReadableStream==='function';
-const files={"compressed":"../tracks/kyoto/scene.bin?v=42862fcee88a","raw":"../tracks/kyoto/scene.glb?v=3461e941e355","size":7905580};
+const files={"compressed":"../tracks/kyoto/scene.bin?v=e8a945026cd9","raw":"../tracks/kyoto/scene.glb?v=60f5e7b71ae5","size":7907160};
 window.sceneResponse=fetch(packed?files.compressed:files.raw,{credentials:'same-origin'}).catch(()=>null);
 window.addEventListener('error',function(e){
   if(e.target?.tagName!=='SCRIPT'||!e.target.src.includes('viewer.js'))return;

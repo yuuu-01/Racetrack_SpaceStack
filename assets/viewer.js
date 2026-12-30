@@ -52,6 +52,13 @@ function lookup(loop,d){
     const lo=f(10),hi=f(11);
     flag=Math.max(Math.abs(lo),Math.abs(hi))<=1?0:(lo>1&&hi<1.25*lo?1:2)
   }
+  // A venue can mark a fitted bend and its tangent separately. The 50 m
+  // circumcircle can still cross a bend when the cursor is on the straight.
+  if(flag!==3&&loop.referenceStart!=null&&f(12)>=loop.referenceStart-1e-6){
+    const left=loop.L-d;
+    if(left>loop.straight+1e-6)flag=f(10)>1?4:3;
+    else if(left>=loop.straight-70-1e-6)flag=5;
+  }
   return {d,x:f(1),z:f(2),y:f(3),nx:f(4),nz:f(5),w:f(6),g:f(7),k:f(8),flag,minK:f(10),maxK:f(11),aRef:f(12)};
 }
 function loop(o){return DATA.loops[st.r*stride+o]}
@@ -168,9 +175,10 @@ function updateStatic(){
  $('focus').setAttribute('aria-pressed',st.focus);$('focus').lastElementChild.textContent=st.focus?'全体へ':'この地点へ';
  $('gateBtn').hidden=false;
  const level=st.tab==='h'?[['#e7682d','選択経路']]:st.tab==='g'?[['#CA5820','上り'],['#54735E','ほぼ平坦'],['#176DAB','下り']]:[['#127F78','緩い'],['#933C92','急'],['#6C777B','保留']];
+ if(st.tab==='k'&&loop(rec.o).referenceStart!=null)level.splice(2,0,[TRACK.refColor,'参考推定']);
  $('legend').innerHTML=$('routeVisible').checked?level.map(([col,t])=>'<span class="tone"><i style="background:'+col+'"></i>'+t+'</span>').join(''):'地点のみ';
 }
-function radius(p){return p.flag===3?'保留':p.k<=1?'ほぼ直線':String(Math.round(1000/p.k))}
+function radius(p){return p.flag===3?'保留':p.flag===5?'直線':p.k<=1?'ほぼ直線':String(Math.round(1000/p.k))}
 function updateNumbers(){
  let p=current();
  $('section').textContent=area(p);
@@ -195,9 +203,9 @@ function updateNumbers(){
  let rr=radius(p),good=Number.isFinite(Number(rr));
  $('radiusV').innerHTML=good?'約 '+rr:'<span class="na">'+rr+'</span>';
  $('radiusUnit').hidden=!good;
- $('radiusTag').textContent=TRACK.curvatureBands&&p.flag===3?(p.spur?'引込線':p.joinHold?'合流直後':TRACK.holdLabel||'接続部'):['低曲率','推定','変動大','接続部'][p.flag];$('radiusTag').classList.toggle('warn',p.flag>=2);
+ $('radiusTag').textContent=TRACK.curvatureBands&&p.flag===3?(p.spur?'引込線':p.joinHold?'合流直後':TRACK.holdLabel||'接続部'):['低曲率','推定','変動大','接続部','参考推定','直線部'][p.flag];$('radiusTag').classList.toggle('warn',p.flag>=2&&p.flag<=4);
  $('radiusTag').hidden=p.flag===0;
- $('method').textContent=p.spur&&TRACK.curvatureBands?'引込線の柵位置が不確かなため、半径は保留。':p.joinHold?'合流後'+p.joinHold+' mまでは計算区間に引込線を含むため保留。':p.flag===3?TRACK.holdReason||'引き込み線や分岐・合流付近では半径の評価を保留。':p.flag===2&&TRACK.curvatureBands&&p.minK<=1?'直線との境目で、計算区間により判定が変わります。':p.flag===2?'推定条件による変動が大きい地点です。':TRACK.curvatureBands&&p.flag===1&&st.tab==='k'?'前後50 mで推定。条件別の半径は約'+Math.round(1000/p.maxK)+'〜'+Math.round(1000/p.minK)+' m。':'勾配は前後25m、曲率半径は前後50mから推定。';
+ $('method').textContent=p.flag===4?'参考範囲 '+rangeR(p)+'｜前後50 mの換算半径':p.flag===5?'直線上です。グラフは手前のカーブを含む窓で計算。':p.spur&&TRACK.curvatureBands?'引込線の柵位置が不確かなため、半径は保留。':p.joinHold?'合流後'+p.joinHold+' mまでは計算区間に引込線を含むため保留。':p.flag===3?TRACK.holdReason||'引き込み線や分岐・合流付近では半径の評価を保留。':p.flag===2&&TRACK.curvatureBands&&p.minK<=1?'直線との境目で、計算区間により判定が変わります。':p.flag===2?'推定条件による変動が大きい地点です。':TRACK.curvatureBands&&p.flag===1&&st.tab==='k'?'前後50 mで推定。条件別の半径は約'+Math.round(1000/p.maxK)+'〜'+Math.round(1000/p.minK)+' m。':'勾配は前後25m、曲率半径は前後50mから推定。';
  if(TRACK.distinctLoops&&st.tab!=='k'&&!p.spur&&Math.abs(loop(p.o).hill[2]-p.toFinish)<.2)$('method').textContent='頂上でも前後25 mの平均勾配は0%にならない場合があります。';
  all('#quick [data-rem]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.rem===st.rem));
  if(!st.play&&Date.now()-lastMessage>220){$('announcement').textContent='残り'+len(st.rem)+'メートル '+area(p)+'、相対高'+signed(p.y)+'メートル';lastMessage=Date.now()}
@@ -337,9 +345,9 @@ function chart(){
        if(r-l>28)text(pc,'保留',(l+r)/2,(y0+y1)/2,small?10:12,'#526468')
      }else{
        const seg=pts.slice(i,j+(j<pts.length&&stations[j].flag!==3?1:0));
-       pc.fillStyle=flag===2?'#dfb78142':'#95c9d54a';pc.beginPath();pc.moveTo(seg[0][0],y1);
+       pc.fillStyle=flag===4?'#d46b2f30':flag===2?'#dfb78142':'#95c9d54a';pc.beginPath();pc.moveTo(seg[0][0],y1);
        for(const p of seg)pc.lineTo(...p);pc.lineTo(seg[seg.length-1][0],y1);pc.closePath();pc.fill();
-       line(pc,seg,flag===2?'#a16623':'#196883',2.15)
+       line(pc,seg,flag===4?TRACK.refColor:flag===2?'#a16623':'#196883',2.15)
      }
      i=j
    }
@@ -651,7 +659,7 @@ function overlay(){
    // identical traversals share a trace. The selected passage is read from the linked profile.
    line(ctx,projections,'rgba(91,51,13,.23)',lw+3.6);
    line(ctx,projections,'#fff7de',lw+2.25);
-   const lineColor=p=>st.tab==='h'?pathColor:st.tab==='g'?(p.g>.10?'#CA5820':p.g<-.10?'#176DAB':'#54735E'):(p.flag===3?'#6C777B':p.k>6?'#933C92':'#127F78');
+   const lineColor=p=>st.tab==='h'?pathColor:st.tab==='g'?(p.g>.10?'#CA5820':p.g<-.10?'#176DAB':'#54735E'):(p.flag===4?TRACK.refColor:p.flag===3?'#6C777B':p.k>6?'#933C92':'#127F78');
    if(st.tab==='h')line(ctx,projections,pathColor,lw);
    else {
      let a=0;
@@ -915,7 +923,7 @@ function download(blob,suffix,base){
 }
 function summary(){
  let p=current(),r=radius(p);
- return TRACK.name+'芝'+(st.m>0?loopName()+len(D)+'m':single?'左回り1周':st.m===-1?'内回り1周':'外回り1周')+' '+(railNames[st.r])+'コース ／ 残り'+len(st.rem)+'m　'+area(p)+' ／ 相対高 '+signed(p.y)+'m ／ 平均勾配 '+signed(p.g)+'% ／ 曲率半径 '+(isFinite(+r)?'約'+r+'m':r)+(p.flag===2?'（変動大）':p.joinHold?'（合流直後）':'')+'　※推定値'+(TRACK.credit?' ／ '+TRACK.credit:'')
+ return TRACK.name+'芝'+(st.m>0?loopName()+len(D)+'m':single?'左回り1周':st.m===-1?'内回り1周':'外回り1周')+' '+(railNames[st.r])+'コース ／ 残り'+len(st.rem)+'m　'+area(p)+' ／ 相対高 '+signed(p.y)+'m ／ 平均勾配 '+signed(p.g)+'% ／ 曲率半径 '+(isFinite(+r)?'約'+r+'m':r)+(p.flag===4?'（参考推定 '+rangeR(p)+'）':p.flag===2?'（変動大）':p.joinHold?'（合流直後）':'')+'　※推定値'+(TRACK.credit?' ／ '+TRACK.credit:'')
 }
 $('copy').onclick=async()=>{
  const s=summary();
@@ -938,7 +946,7 @@ $('saveTable').onclick=()=>{
  for(let u of [...new Set(ds.map(x=>+x.toFixed(3)))].sort((a,b)=>a-b)){
   if(rec.holdAfter)for(const v of [rec.ext,rec.ext+rec.holdAfter])if(Math.abs(u-v)<.00051)u=v;
   let p=position(u);
-  rows.push([st.m>0?loopName()+'距離別':(single?'芝1周':st.m===-1?'内1周':'外1周'),railNames[st.r],D,+u.toFixed(3),+p.rem.toFixed(3),1+p.lap,p.spur?'引き込み線':single?'主周路':p.o?'外':'内',+p.toFinish.toFixed(3),p.x.toFixed(3),p.y.toFixed(3),p.z.toFixed(3),p.g.toFixed(3),p.flag===3?'':p.k.toFixed(3),p.k>1&&p.flag!==3?(1000/p.k).toFixed(1):'',p.joinHold?'合流直後保留':p.spur&&TRACK.curvatureBands?'引込線保留':p.flag===3&&TRACK.holdLabel?TRACK.holdLabel+'保留':['低曲率','区間比較可','変動大','接続部保留'][p.flag],p.flag!==3&&p.k>1&&p.maxK>1?(1000/p.maxK).toFixed(1):'',p.flag!==3&&p.k>1&&p.minK>1?(1000/p.minK).toFixed(1):'',p.spur?'':(DATA.loops[p.o].L-p.aRef).toFixed(3)])
+  rows.push([st.m>0?loopName()+'距離別':(single?'芝1周':st.m===-1?'内1周':'外1周'),railNames[st.r],D,+u.toFixed(3),+p.rem.toFixed(3),1+p.lap,p.spur?'引き込み線':single?'主周路':p.o?'外':'内',+p.toFinish.toFixed(3),p.x.toFixed(3),p.y.toFixed(3),p.z.toFixed(3),p.g.toFixed(3),p.flag===3?'':p.k.toFixed(3),p.k>1&&p.flag!==3&&p.flag!==5?(1000/p.k).toFixed(1):'',p.joinHold?'合流直後保留':p.spur&&TRACK.curvatureBands?'引込線保留':p.flag===3&&TRACK.holdLabel?TRACK.holdLabel+'保留':['低曲率','区間比較可','変動大','接続部保留','参考推定','直線内・窓に曲線'][p.flag],p.flag!==3&&p.flag!==5&&p.k>1&&p.maxK>1?(1000/p.maxK).toFixed(1):'',p.flag!==3&&p.flag!==5&&p.k>1&&p.minK>1?(1000/p.minK).toFixed(1):'',p.spur?'':(DATA.loops[p.o].L-p.aRef).toFixed(3)])
   if(TRACK.credit)rows.at(-1).push(TRACK.shortCredit?(rows.length===2?TRACK.credit+' '+TRACK.sourceUrl:TRACK.shortCredit):rows.length===2?TRACK.credit+' '+TRACK.sourceUrl+' https://creativecommons.org/licenses/by/4.0/':'東京都・多摩地域点群等を加工（CC BY 4.0）')
  }
  download(new Blob(['\uFEFF',rows.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),'.csv')
@@ -1019,10 +1027,10 @@ function comparePoints(){
 }
 function smallRadius(p){
  let r=radius(p);
- return isFinite(+r)?'約 '+r+' m'+(p.flag===2?'<span class="uncertain"> ※</span>':''):r
+ return isFinite(+r)?'約 '+r+' m'+(p.flag===4?'<small style="display:block;color:'+TRACK.refColor+'">参考推定</small>':p.flag===2?'<span class="uncertain"> ※</span>':''):r
 }
 function rangeR(p){
- if(p.flag===3||p.k<=1||p.minK<=1)return '—';
+ if(p.flag===3||p.flag===5||p.k<=1||p.minK<=1)return '—';
  return Math.round(1000/p.maxK)+'〜'+Math.round(1000/p.minK)+' m'
 }
 function gatePlot(){
@@ -1050,7 +1058,7 @@ function gatePlot(){
  const ref='基準は'+(railNames[st.r])+'の'+(segs.length>1?no+'・':'')+'残り'+len(st.rem)+'m。';
  $('gateDest').textContent=start?('決勝線を固定し、測定線で距離を逆算しました。'+(TRACK.gateDescription?TRACK.gateDescription(rec):TRACK.gateDescriptions[st.m]||'')):ref+(aligned?'Aの測定線に垂直な同じ断面を比較します。この先にカーブがあると、外側ほど残り距離が長くなります。':'ゴールまでの残り距離をそろえています。仮柵によって、同じカーブでも指す場所がずれます。');
  if(!start){
-   const k=available.map(v=>v.p).filter(p=>p.flag===1&&p.minK>1);
+   const k=available.map(v=>v.p).filter(p=>(p.flag===1||p.flag===4)&&p.minK>1);
    if(k.length>=2&&Math.min(...k.map(v=>v.maxK))>=Math.max(...k.map(v=>v.minK)))$('gateDest').textContent+=' 半径の変動範囲が重なるため、柵ごとの小さな差は判定を保留します。';
  }
  $('gateExplain').textContent=(start?'丸印が発走候補です。実際のゲート設置位置は未確認です。':'丸印が比較地点です。※は推定条件による変動が大きい地点です。半径の変動範囲は写真・平滑化・計算区間などを変えた試算です。')+' 表の'+[...railNames].join('・')+'を押して、その地点を表示できます。';
