@@ -29,14 +29,14 @@
 <link rel="manifest" href="./app.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
-<link rel="stylesheet" href="./assets/site.css?v=b84a2c2e538a">
+<link rel="stylesheet" href="./assets/site.css?v=a32d432af2f5">
 <script src="./assets/start.js?v=395de378f4d3" defer></script>
 <script src="./assets/three.min.js?v=9035d596c093" defer></script>
 <script src="./tracks/nakayama/venue.js?v=9de190b298bf" defer></script>
 <script src="./tracks/nakayama/course.js?v=ba17ee7afa29" defer></script>
-<script src="./assets/viewer.js?v=003da922f94e" defer></script>
+<script src="./assets/viewer.js?v=c7f0ddc12753" defer></script>
 </head>
-<body><main class="container">
+<body><template id="entryRules">{"routes":{"0/1600":{"line":192.3,"ref":[],"stop":222.3},"0/2000":{"stop":72.9},"0/2200":{"stop":100.3},"0/4000":{"stop":60.6},"1/1600":{"line":178.76378,"ref":[],"stop":208.76378},"1/2000":{"stop":54.0},"1/2200":{"stop":81.5},"2/1600":{"line":165.22756,"ref":[],"stop":195.22756},"2/2200":{"stop":62.7}},"junctions":[1]}</template><main class="container">
 <header>
 <div class="brand">
 <svg width="43" height="43" viewBox="0 0 44 44" class="logo" aria-hidden="true"><rect width="44" height="44" fill="#106346" rx="13"/><g fill="none" transform="rotate(-18 22 22)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 22 17 13 Q21 8 27 12 L36 21" stroke="#a8da8d"/><rect x="7" y="18" width="30" height="15" rx="7.5" stroke="#fff"/><path d="M17 25.5h10" stroke="#fff"/></g></svg>
@@ -137,7 +137,7 @@
 <section><h3>まずは最後の急坂を見てみよう</h3>
 <p>「区間」から「急坂」を選ぶと、残り180 mから70 mまでが紫色で示されます。「この地点へ」を押して走路を拡大し、「勾配」で坂の変化を確かめてみてください。</p>
 <p>スマホでは1本指で回転、2本指で移動、指を開閉して拡大・縮小。右下の矢印で視点を戻し、四隅のマークで全画面を切り替えます。</p></section>
-<section><h3>競馬場の切り替え</h3><p>画面上の「中山」「東京」「京都」「阪神」で切り替えます。別の競馬場ではその初期経路を表示します。今の条件を残すには「共有」でURLをコピーしてください。</p></section>
+<section><h3>引込線と本線のつなぎ目</h3><p>薄緑の帯と「推定経路」はモデル上の直線や低曲率区間です。柵があるかどうかは示しません。灰色は曲線の境界や接続の不確かな箇所です。どちらもCSVの曲率・半径を空欄にします。橙の半径は試算幅と一緒に読んでください。実際に馬が通った軌跡は分かりません。</p></section><section><h3>競馬場の切り替え</h3><p>画面上の「中山」「東京」「京都」「阪神」で切り替えます。別の競馬場ではその初期経路を表示します。今の条件を残すには「共有」でURLをコピーしてください。</p></section>
 <section><h3>走路とグラフを連動させる</h3><p>走路をタップするか、グラフを横になぞって地点を選びます。残り距離は直接入力できます。同じ場所を複数回通る場合は、距離の下の切り替えボタンで別の通過回へ移動できます。「この地点へ」で選択地点を追い、「全体へ」で全周に戻ります。</p></section>
 <section><h3>仮柵を比べる</h3><p>上部の「仮柵比較」で、発走位置・同じ残り距離・同じ断面を切り替えます。同じ断面はAの測定線に垂直な方向にB・Cを対応させます。表のA・B・Cを押すと、その条件で地点を表示します。引き込み線での断面比較は保留します。表の半径の変動範囲は、写真・平滑化・計算区間などを変えた試算です。統計的な信頼区間ではありません。</p></section>
 <section><h3>区間の坂を測る</h3><p>グラフの「区間」を押し、始点と終点を残り距離で入力します。選択区間を地図では紫の縁取り、グラフでは紫の帯で示します。「前後50 m」は選択地点を中心に更新し、「急坂」は最後の残り180〜70mを選びます。区間勾配は終点と始点の相対高の差を区間長で割った値です。途中の起伏は高低断面で確認してください。</p></section>
@@ -147,7 +147,7 @@
 <section><h3>公表値と距離の基準</h3><table><thead><tr><th>仮柵</th><th>Aから</th><th>内回り</th><th>外回り</th></tr></thead>
 <tbody><tr><td>A</td><td>最内</td><td>1,667.1 m</td><td>1,839.7 m</td></tr><tr><td>B</td><td>＋3 m</td><td>1,686.0 m</td><td>1,858.5 m</td></tr><tr><td>C</td><td>＋6 m</td><td>1,704.8 m</td><td>1,877.3 m</td></tr></tbody></table>
 <p>内柵の1m外を測定線とし、決勝線を固定。距離軸はJRAの一周距離と直線310mに合わせました。色の付いた線は測定線に沿った案内です。馬ごとの走行位置は含みません。発走地点は逆算した候補で、引き込み線やゲートは特に不確実です。距離と柵の全組み合わせでの開催を示すものではありません。</p></section>
-<section><h3>坂とカーブの読み方</h3><p>全体の高低差5.3m、決勝線前の残り180〜70mの上り2.2m、最大勾配2.24%を反映しています。表示勾配は前後25mずつの平均です。引き込み線の始端では経路内だけで算出します。曲率は前後50mずつの3点で推定し、値が大きいほど急です。半径は小さいほど急です。</p><p>推定条件を変えると半径が大きく動く地点には「変動大」を付け、分岐・合流や引込線では判定を保留します。経路の色は、勾配の絶対値が0.1%以下のとき、ほぼ平坦として表示します。曲率図は灰色の破線が保留、茶色が変動大です。コース上の曲率の色は6 km⁻¹（半径約167m）で分けた目安です。コーナー名は位置の目安。横断勾配は不明で、測量や個体の走行距離・消耗の断定には使えません。</p></section>
+<section><h3>坂とカーブの読み方</h3><p>全体の高低差5.3m、決勝線前の残り180〜70mの上り2.2m、最大勾配2.24%を反映しています。表示勾配は前後25mずつの平均です。引き込み線の始端では経路内だけで算出します。曲率は前後50mずつの3点で推定し、値が大きいほど急です。半径は小さいほど急です。</p><p>推定条件を変えると半径が大きく動く地点には「変動大」を付けます。外回りの接続部では39通りの試算を比較します。全案が曲線で最大半径が最小の2倍未満なら「経路参考」、1.25倍以上なら変動大です。直線との区別がつかない地点や2倍以上の地点は「接続部」と表示し、数値を省きます。経路の色は、勾配の絶対値が0.1%以下のとき、ほぼ平坦として表示します。曲率図は灰色の破線が保留、茶色が変動大です。コース上の曲率の色は6 km⁻¹（半径約167m）で分けた目安です。コーナー名は位置の目安。横断勾配は不明で、測量や個体の走行距離・消耗の断定には使えません。</p></section>
 <section><h3>推定精度と不明点</h3><p>6周路の周長と30通りの発走距離は、公表値に合わせた平面上の計算で、差はいずれも0.1 m以内です。これは計算の整合性の確認で、実際の位置精度を表す数値ではありません。決勝線の現地座標、柵の細かな形状、ゲートの設置位置は未確認です。</p><p>標高はゴールを0 mとする相対値です。坂の間の高さは補間しているため、実際の細かな起伏とは異なります。画面の高さは初期状態で10倍、書き出す3Dモデルは実寸比です。</p></section>
 <section><h3>出典とライセンス</h3><p><a href="https://www.jra.go.jp/facilities/race/nakayama/course/index.html" target="_blank" rel="noopener">JRA 中山コース紹介</a> ／ <a href="https://www.jra.go.jp/keiba/baba/overview/2026_4_nakayama.html" target="_blank" rel="noopener">使用コース</a> ／ <a href="https://www.jra.go.jp/company/about/law/pdf/07.pdf#page=23" target="_blank" rel="noopener">施行規程</a> ／ <a href="https://maps.gsi.go.jp/#17/35.725/139.962/" target="_blank" rel="noopener">地理院タイル</a></p><p class="credits">国土地理院の空中写真（2019年撮影を優先）を加工し、JRA公表の寸法に合わせて模式化しました。国土地理院の標高タイル（DEM5A）は照合用です。ダート、建物、樹木、内馬場は位置の目印です。測量には使えません。</p><p class="credits">立体描画には Three.js を使用しています。<a href="./assets/LICENSE-three.txt" target="_blank" rel="noopener">MITライセンス</a></p></section>
 </div></dialog>

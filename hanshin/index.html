@@ -29,14 +29,14 @@
 <link rel="manifest" href="../app.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
-<link rel="stylesheet" href="../assets/site.css?v=b84a2c2e538a">
+<link rel="stylesheet" href="../assets/site.css?v=a32d432af2f5">
 <script src="../tracks/hanshin/start.js?v=a798b2de5472" defer></script>
 <script src="../assets/three.min.js?v=9035d596c093" defer></script>
 <script src="../tracks/hanshin/venue.js?v=48d864001f0e" defer></script>
 <script src="../tracks/hanshin/course.js?v=778ea320a24d" defer></script>
-<script src="../assets/viewer.js?v=003da922f94e" defer></script>
+<script src="../assets/viewer.js?v=c7f0ddc12753" defer></script>
 </head>
-<body class="hanshin"><main class="container">
+<body class="hanshin"><template id="entryRules">{"routes":{"0/1400":{"stop":171.0},"0/2200":{"stop":227.5,"opening":true},"0/3000":{"stop":82.0},"0/1800":{"stop":171.0},"0/2600":{"stop":110.4,"opening":true},"1/1400":{"stop":157.637545},"1/2200":{"stop":200.7,"opening":true},"1/1800":{"stop":157.637628},"1/2600":{"stop":83.5,"opening":true}},"junctions":[]}</template><main class="container">
 <header>
 <div class="brand">
 <svg width="43" height="43" viewBox="0 0 44 44" class="logo" aria-hidden="true"><rect width="44" height="44" fill="#106346" rx="13"/><g fill="none" transform="rotate(-18 22 22)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 22 17 13 Q21 8 27 12 L36 21" stroke="#a8da8d"/><rect x="7" y="18" width="30" height="15" rx="7.5" stroke="#fff"/><path d="M17 25.5h10" stroke="#fff"/></g></svg>
@@ -141,7 +141,7 @@
 <section><h3>下りから急坂をたどる</h3>
 <p>「区間」で「下り」「急坂」を順に押すと、最後の直線で勾配が切り替わる様子が分かります。「内外の坂・3〜4角」では同じ残り距離の高さや曲がり方を比較できます。スマホでは「詳細」を開いてください。</p>
 <p>スマホでは1本指で回転、2本指で移動、指を開閉して拡大・縮小。右下の矢印で視点を戻し、四隅のマークで全画面を切り替えます。</p></section>
-<section><h3>競馬場の切り替え</h3><p>画面上の「中山」「東京」「京都」「阪神」で切り替えます。別の競馬場ではその初期経路を表示します。今の条件を残すには「共有」でURLをコピーしてください。</p></section>
+<section><h3>引込線と本線のつなぎ目</h3><p>薄緑の帯と「推定経路」はモデル上の直線や低曲率区間です。柵があるかどうかは示しません。灰色は曲線の境界や接続の不確かな箇所です。どちらもCSVの曲率・半径を空欄にします。橙の半径は試算幅と一緒に読んでください。実際に馬が通った軌跡は分かりません。</p></section><section><h3>競馬場の切り替え</h3><p>画面上の「中山」「東京」「京都」「阪神」で切り替えます。別の競馬場ではその初期経路を表示します。今の条件を残すには「共有」でURLをコピーしてください。</p></section>
 <section><h3>走路とグラフを連動させる</h3><p>走路をタップするか、グラフを横になぞって地点を選びます。残り距離は直接入力できます。同じ場所を複数回通る場合は、距離の下の切り替えボタンで別の通過回へ移動できます。「この地点へ」で選択地点を追い、「全体へ」で全周に戻ります。</p></section>
 <section><h3>仮柵を比べる</h3><p>上部の「仮柵比較」で、発走位置・同じ残り距離・同じ断面を切り替えます。同じ断面はAの測定線に垂直な方向にBを対応させます。表のA・Bを押すと、その条件で地点を表示します。引き込み線での断面比較は保留します。表の半径の変動範囲は、写真・平滑化・計算区間などを変えた試算です。統計的な信頼区間ではありません。</p></section>
 <section><h3>区間の坂を測る</h3><p>グラフの「区間」を押し、始点と終点を残り距離で入力します。選択区間を地図では紫の縁取り、グラフでは紫の帯で示します。「前後50 m」は選択地点を中心に更新し、「下り」「急坂」は最終周を選びます。グラフの青い帯が下り、黄色い帯が急坂です。区間勾配は終点と始点の相対高の差を区間長で割った値です。途中の起伏は高低断面で確認してください。</p></section>
@@ -156,7 +156,7 @@
 <p>兵庫県の改修前の地形を参考にしています。路盤改修後の芝面を測量したデータは確認できていません。海抜や工事による標高の変化は読み取れません。建物や植栽、芝以外の走路は位置の目安です。</p></section>
 <section><h3>曲率と推定精度</h3>
 <p>航空写真で見える線をB柵相当と仮定し、直線・周長を公表値に合わせました。撮影時の柵種別や正確な決勝線座標は不明です。曲率の単位は km⁻¹、半径は前後50 mと選択地点を通る円から換算します。形状21案と前後30・50・70 mの計算を比較し、結果が大きく動く区間は「変動大」としました。</p>
-<p>直線との境目ではグラフの計算範囲に曲線が入ります。引込線と合流後70 m未満は内柵の位置を特定できず半径は保留です。3,000 mのAは計算上約12 mを延長します。現地に柵があるかは未確認です。</p></section>
+<p>直線との境目ではグラフの計算範囲に曲線が入ります。正面の発走側では2025年の宝塚記念と大阪―ハンブルクカップの全周パトロールで柵の切れ目が見えます。開口の両端は未特定です。2,200 mと2,600 mは発走候補が同じでも、本線につながる位置は別です。3,000 mのAは計算上約12 mを延長します。</p></section>
 <section><h3>出典とライセンス</h3>
 <p>JRAの<a href="https://www.jra.go.jp/facilities/race/hanshin/course/" target="_blank" rel="noopener">コース紹介</a>、<a href="https://www.jra.go.jp/keiba/baba/overview/2026_5_hanshin.html" target="_blank" rel="noopener">使用コース</a>、<a href="https://www.jra.go.jp/keiba/baba/overview/2025_1-2_hanshin.html" target="_blank" rel="noopener">改修後の馬場概要</a>、<a href="https://www.jra.go.jp/keiba/g1/takara.html" target="_blank" rel="noopener">宝塚記念</a>、<a href="https://www.jra.go.jp/company/about/law/pdf/07.pdf#page=23" target="_blank" rel="noopener">施行規程</a>を参照しました。</p>
 <p><a href="https://web.pref.hyogo.lg.jp/kk26/3dgeo.html" target="_blank" rel="noopener">兵庫県</a>の1 m数値地形・数値表層モデル（<a href="https://tiles.gsj.jp/tiles/elev2/index.html" target="_blank" rel="noopener">産総研シームレス標高タイル</a>、<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）を加工。<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院の空中写真・標高タイル</a>と照合した独自の模式図です。</p>

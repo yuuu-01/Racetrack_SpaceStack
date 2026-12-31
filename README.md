@@ -26,7 +26,7 @@
 
 ## 東京の2コーナーを見る
 
-[2角の曲率を表示](https://yuuu-01.github.io/Racetrack_SpaceStack/tokyo/?rail=A&distance=2400&left=1603.1&chart=curve&view=top)。主周路と引き込み線を分けて評価しています。引き込み線と合流後70 m未満では、推定経路の影響を受けるため曲率を保留します。
+[2角の曲率を表示](https://yuuu-01.github.io/Racetrack_SpaceStack/tokyo/?rail=A&distance=2400&left=1603.1&chart=curve&view=top)。主周路と引き込み線を分けて評価しています。[2,000 mのポケット](https://yuuu-01.github.io/Racetrack_SpaceStack/tokyo/?rail=A&distance=2000&left=1800&chart=curve)では、経路9案と前後30・50・70 mの試算がそろう曲線中央を「経路参考」で示します。直線は推定した経路の形で、内柵の有無を示しません。
 
 ## 中山の最後の急坂を見る
 

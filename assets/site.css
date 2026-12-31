@@ -674,3 +674,15 @@ html.wide-mode header,html.wide-mode #detail,html.wide-mode .profile,html.wide-m
 @media(max-width:399px){.brand .logo{display:none}}
 @media(min-width:366px) and (max-width:399px){.venues a{min-width:42px}}
 @media(min-width:461px) and (max-width:640px){.venues a{min-width:46px}}
+
+#radiusV.connection .na{color:#415861;background:#e8edef}
+#radiusTag:not(.warn){color:#21685b}
+.stageHint #legend{flex-wrap:wrap;row-gap:2px}
+#legend .tone{flex:none;white-space:nowrap}
+#legend .shortLabel{display:none}
+#radiusTag.shapeTag:not([hidden]){display:inline-flex;background:#e6f3ec;color:#195e51}
+@media(max-width:600px){
+  #legend .wideLabel{display:none}
+  #legend .shortLabel{display:inline}
+  #radiusTag.shapeTag:not([hidden]){font-size:10px;padding:1px 3px}
+}
