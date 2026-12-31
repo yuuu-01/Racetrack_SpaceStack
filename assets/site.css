@@ -658,3 +658,6 @@ html.wide-mode header,html.wide-mode #detail,html.wide-mode .profile,html.wide-m
  .kyoto .probe #passage{font-size:10.5px}
  .kyoto .metrics .metric{min-width:0}
 }
+
+#radiusV.railFree .na{display:inline-block;font-size:clamp(11px,1vw,14px);line-height:1.7;color:#175570;background:#e1f2f8;border-radius:6px;padding:0 3px;white-space:nowrap;letter-spacing:0}
+#radiusTag[hidden]{display:none}

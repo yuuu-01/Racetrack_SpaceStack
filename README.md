@@ -12,7 +12,7 @@
 
 [外回り2,400 mの坂](https://yuuu-01.github.io/Racetrack_SpaceStack/kyoto/?rail=A&distance=2400&loop=outer&left=828&span=1180-828)を開き、「内外の坂・3〜4角」を押すと、高さ・勾配・曲率を残り距離で比較できます。内5経路、外8経路をA〜Dで選べます。[京都のQRコード](./tracks/kyoto/qr.png)は初期表示を開きます。
 
-[JRAの京都コース紹介](https://www.jra.go.jp/facilities/race/kyoto/course/index.html)と[馬場概要](https://www.jra.go.jp/keiba/baba/overview/2024_1-2_kyoto.html)に基づき、[国土地理院の全国最新写真と標高タイル](https://maps.gsi.go.jp/development/ichiran.html)を加工しました。写真は2020年撮影です。[外4角の参考推定](https://yuuu-01.github.io/Racetrack_SpaceStack/kyoto/?rail=A&distance=2400&loop=outer&left=450&chart=curve)は、前後50 mで換算した半径と、計算条件による幅を表示します。引込線と合流後70 m未満は保留です。内1,100 m・外2,000 mの発走位置は公表距離からの逆算です。
+[JRAの京都コース紹介](https://www.jra.go.jp/facilities/race/kyoto/course/index.html)と[馬場概要](https://www.jra.go.jp/keiba/baba/overview/2024_1-2_kyoto.html)に基づき、[国土地理院の全国最新写真と標高タイル](https://maps.gsi.go.jp/development/ichiran.html)を加工しました。写真は2020年撮影です。[外4角の参考推定](https://yuuu-01.github.io/Racetrack_SpaceStack/kyoto/?rail=A&distance=2400&loop=outer&left=450&chart=curve)は、前後50 mで換算した半径と、計算条件による幅を表示します。外2,400 mの引込線は「内柵なし」とし、合流後70 m未満も計算範囲にこの区間を含むため半径を表示しません。内1,100 m・外2,000 mの発走位置は公表距離からの逆算です。
 
 ## 東京の二つの上り坂を比べる
 

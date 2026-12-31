@@ -1,5 +1,5 @@
 // Heights and sensitivity flags are calculated offline. Chainages use the A reference column.
-const TRACK=Object.freeze({
+const TRACK=Object.freeze({railFreeStarts:[2400],
  name:'京都',file:'Kyoto',single:false,left:false,defaultRoute:2400,initialPoint:828,
  distinctLoops:true,curvatureBands:true,refColor:'#b34911',holdLabel:'外4角',holdReason:'候補によって直線と曲線に分かれるため半径を保留。',
  smallPitch:1.10,smallYawDelta:.13,maxHeight:4,axes:{h:[-1,4.5,[4,2,0]],g:[-3,3,[3,0,-3]],k:[0,11.5,[10,5,0]]},
