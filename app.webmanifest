@@ -2,7 +2,7 @@
   "name": "芝コース3D ｜ Racetrack_SpaceStack",
   "short_name": "芝コース3D",
   "lang": "ja",
-  "description": "中山・東京・京都の芝コースを立体模型とグラフで確認",
+  "description": "中山・東京・京都・阪神の芝コースを立体模型とグラフで確認",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -35,6 +35,10 @@
     {
       "name": "京都競馬場",
       "url": "./kyoto/"
+    },
+    {
+      "name": "阪神競馬場",
+      "url": "./hanshin/"
     }
   ]
 }

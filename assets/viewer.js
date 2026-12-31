@@ -59,13 +59,17 @@ function lookup(loop,d){
     if(left>loop.straight+1e-6)flag=f(10)>1?4:3;
     else if(left>=loop.straight-70-1e-6)flag=5;
   }
+  if(loop.backStraight&&flag!==3&&flag!==0){
+    const [a,b]=loop.backStraight;
+    if(d<=loop.tangentEnd+1e-6||d>=loop.L-loop.straight-1e-6||(d>=a-1e-6&&d<=b+1e-6))flag=5;
+  }
   return {d,x:f(1),z:f(2),y:f(3),nx:f(4),nz:f(5),w:f(6),g:f(7),k:f(8),flag,minK:f(10),maxK:f(11),aRef:f(12)};
 }
 function loop(o){return DATA.loops[st.r*stride+o]}
 let segs=[],D=0,rec,stations=[],active;
 const choiceId=v=>v.id??v.m;
-function loopName(){return TRACK.distinctLoops?(rec.o?'外回り ':'内回り '):''}
-function rise(l=loop(rec.o)){return l.hill?[+l.hill[0].toFixed(1),+l.hill[2].toFixed(1)]:TRACK.climb}
+function loopName(){return TRACK.distinctLoops?([...new Set(segs.map(s=>s.o?'外':'内'))].join('→')+'回り '):''}
+function rise(l=segs.at(-1).l){return l.hill?[+l.hill[0].toFixed(1),+l.hill[2].toFixed(1)]:TRACK.climb}
 function railText(i){return i?(TRACK.curveOffsets?'直'+TRACK.railOffsets[i]+' m・曲'+TRACK.curveOffsets[i]+' m':'外へ '+TRACK.railOffsets[i]+' m'):'最内柵'}
 function routeFor(rail){
  const loop=o=>DATA.loops[rail*stride+o],segs=[];
@@ -155,8 +159,8 @@ function updateStatic(){
  const early=TRACK.earlyCorners&&(!rec.ext&&segs.at(-1).end-segs.at(-1).first>=loop(0).L-.001)
     ?TRACK.earlyCorners.map(([a,label])=>[+(loop(0).L-stationFromA(loop(0),a)).toFixed(1),label]):[];
  $('quick').classList.toggle('allCorners',!!early.length);
- const hills=loop(rec.o).hill;
- const shortcuts=hills?[[hills[0],'上り口'],[hills[2],'頂上'],[hills[3],'下り']].map(([r,t])=>[+r.toFixed(1),t]):TRACK.shortcuts;
+ const hills=segs.at(-1).l.hill;
+ const shortcuts=hills?(TRACK.descentFirst?[[hills[3],'下り'],[hills[0],'上り口'],[hills[2],'坂上']]:[[hills[0],'上り口'],[hills[2],'頂上'],[hills[3],'下り']]).map(([r,t])=>[+r.toFixed(1),t]):TRACK.shortcuts;
  for(let [r,txt] of [...early,...shortcuts]){
    let el=document.createElement('button');el.dataset.rem=r;el.setAttribute('aria-label','残り'+r+' m '+txt);el.innerHTML='<span class="n">'+r+' m</span>'+txt;el.onclick=()=>setRem(r);$('quick').appendChild(el)
  }
@@ -165,7 +169,9 @@ function updateStatic(){
    button.setAttribute('aria-haspopup','dialog');
    button.onclick=()=>TRACK.compare({loop,lookup,openDialog,rail:railNames[st.r],initial:st.tab,left:current().toFinish,go(o,rem,tab){
      const same=DATA.races[st.r].find(v=>v.o===o&&v.m===D&&v.m>=rem);
-     if(o!==rec.o||D<rem){st.m=same?choiceId(same):-1-o;home(false);buildRoute(true)}
+     const match=segs.find(s=>s.o===o&&s.end-s.first-s.ext>=rem);
+     if(rec.laps.some(i=>i!==rec.o)&&match)rem+=D-match.end;
+     else if(o!==segs.at(-1).o||D<rem){st.m=same?choiceId(same):-1-o;home(false);buildRoute(true)}
      st.tab=tab;updateStatic();setRem(rem)
    }});
    $('quick').appendChild(button)
@@ -210,8 +216,8 @@ function updateNumbers(){
  $('radiusTag').textContent=TRACK.curvatureBands&&p.flag===3?(p.spur?'引込線':p.joinHold?'合流直後':TRACK.holdLabel||'接続部'):['低曲率','推定','変動大','接続部','参考推定','直線部'][p.flag];$('radiusTag').classList.toggle('warn',p.flag>=2&&p.flag<=4);
  $('radiusTag').hidden=p.flag===0;
  if(TRACK.railFreeStarts)$('radiusTag').hidden=!!p.railFree;
- $('method').textContent=p.railFree?(p.spur?'内柵がないため、曲率と半径は表示しません。':'合流後'+p.joinHold+' m未満は計算範囲に内柵なし区間を含みます。'):p.flag===4?'参考範囲 '+rangeR(p)+'｜前後50 mの換算半径':p.flag===5?'直線上です。グラフは手前のカーブを含む窓で計算。':p.spur&&TRACK.curvatureBands?'引込線の柵位置が不確かなため、半径は保留。':p.joinHold?'合流後'+p.joinHold+' mまでは計算区間に引込線を含むため保留。':p.flag===3?TRACK.holdReason||'引き込み線や分岐・合流付近では半径の評価を保留。':p.flag===2&&TRACK.curvatureBands&&p.minK<=1?'直線との境目で、計算区間により判定が変わります。':p.flag===2?'推定条件による変動が大きい地点です。':TRACK.curvatureBands&&p.flag===1&&st.tab==='k'?'前後50 mで推定。条件別の半径は約'+Math.round(1000/p.maxK)+'〜'+Math.round(1000/p.minK)+' m。':'勾配は前後25m、曲率半径は前後50mから推定。';
- if(TRACK.distinctLoops&&st.tab!=='k'&&!p.spur&&Math.abs(loop(p.o).hill[2]-p.toFinish)<.2)$('method').textContent='頂上でも前後25 mの平均勾配は0%にならない場合があります。';
+ $('method').textContent=p.railFree?(p.spur?'内柵がないため、曲率と半径は表示しません。':'合流後'+p.joinHold+' m未満は計算範囲に内柵なし区間を含みます。'):p.flag===4?'参考範囲 '+rangeR(p)+'｜前後50 mの換算半径':p.flag===5?'直線上です。グラフの計算範囲にはカーブを含みます。':p.spur&&TRACK.curvatureBands?'引込線の柵位置が不確かなため、半径は保留。':p.joinHold?'合流後'+p.joinHold+' mまでは計算区間に引込線を含むため保留。':p.flag===3?TRACK.holdReason||'引き込み線や分岐・合流付近では半径の評価を保留。':p.flag===2&&TRACK.curvatureBands&&p.minK<=1?'直線との境目で、計算区間により判定が変わります。':p.flag===2?'推定条件による変動が大きい地点です。':TRACK.curvatureBands&&p.flag===1&&st.tab==='k'?'前後50 mで推定。条件別の半径は約'+Math.round(1000/p.maxK)+'〜'+Math.round(1000/p.minK)+' m。':'勾配は前後25m、曲率半径は前後50mから推定。';
+ if(TRACK.distinctLoops&&st.tab!=='k'&&!p.spur&&Math.abs(loop(p.o).hill[2]-p.toFinish)<.2)$('method').textContent=TRACK.descentFirst?'上り終端の前後25 mには坂の途中が含まれます。':'頂上でも前後25 mの平均勾配は0%にならない場合があります。';
  all('#quick [data-rem]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.rem===st.rem));
  if(!st.play&&Date.now()-lastMessage>220){$('announcement').textContent='残り'+len(st.rem)+'メートル '+area(p)+'、相対高'+signed(p.y)+'メートル';lastMessage=Date.now()}
 }
@@ -240,7 +246,7 @@ $('measure').onclick=()=>{stop();$('rangeTools').hidden=!$('rangeTools').hidden;
 $('nearby').onclick=()=>{stop();syncInterval('near')};
  $('hillSpan').onclick=()=>{const [a,b]=rise();setRem((a+b)/2);syncInterval('hill')};
  if($('downhill'))$('downhill').onclick=()=>{
-   const h=loop(rec.o).hill,a=+h[2].toFixed(1),b=+h[4].toFixed(1);
+   const h=segs.at(-1).l.hill,a=+h[TRACK.descentFirst?3:2].toFixed(1),b=+h[TRACK.descentFirst?0:4].toFixed(1);
    setRem((a+b)/2);$('rangeA').value=a;$('rangeB').value=b;syncInterval()
  };
 if(TRACK.backHill)$('backHill').onclick=()=>{
@@ -305,11 +311,12 @@ function chart(){
    const [from,to]=rise(s.l);
    let a=x(Math.max(s.first,s.end-from)),b=x(Math.max(s.first,s.end-to));
    pc.fillStyle='#faf0d9';pc.fillRect(a,y0,b-a,h);
-   if(!small&&b-a>=32&&mode!=='g')text(pc,s.l.hill?'淀の坂':single?'直線坂':'急坂',(a+b)/2,y0+9,11,'#8B631D');
+   if(!small&&b-a>=32&&mode!=='g')text(pc,s.l.hill?(TRACK.descentFirst?'急坂':'淀の坂'):single?'直線坂':'急坂',(a+b)/2,y0+9,11,'#8B631D');
    if(s.l.hill){
-     const end=x(Math.max(s.first,s.end-s.l.hill[4]));
-     pc.fillStyle='#e3f0fc';pc.fillRect(b,y0,end-b,h);
-     if(!small&&end-b>=37&&mode!=='g')text(pc,'下り',(end+b)/2,y0+9,11,'#265b7b')
+     const begin=TRACK.descentFirst?x(Math.max(s.first+s.ext,s.end-s.l.hill[3])):b;
+     const end=TRACK.descentFirst?Math.max(a,begin):x(Math.max(s.first,s.end-s.l.hill[4]));
+     pc.fillStyle='#e3f0fc';pc.fillRect(begin,y0,end-begin,h);
+     if(!small&&end-begin>=37&&mode!=='g')text(pc,'下り',(end+begin)/2,y0+9,11,'#265b7b')
    }
  }
  if(interval){
@@ -929,7 +936,7 @@ for(let el of all('dialog')){
 }
 function download(blob,suffix,base){
  let a=document.createElement('a');const url=URL.createObjectURL(blob);
- a.href=url;a.download=(base||TRACK.file+'_'+(railNames[st.r])+'_'+(st.m>0?(TRACK.distinctLoops?(rec.o?'outer_':'inner_'):'')+D+'m':single?'lap':st.m===-1?'inner':'outer'))+suffix;
+ a.href=url;a.download=(base||TRACK.file+'_'+(railNames[st.r])+'_'+(st.m>0?(TRACK.distinctLoops?(rec.laps.some(i=>i!==rec.o)?'outer_inner_':rec.o?'outer_':'inner_'):'')+D+'m':single?'lap':st.m===-1?'inner':'outer'))+suffix;
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),40000);$('exports').close()
 }
 function summary(){

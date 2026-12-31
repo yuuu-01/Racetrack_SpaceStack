@@ -554,12 +554,12 @@ html.wide-mode header,html.wide-mode #detail,html.wide-mode .profile,html.wide-m
 .venues a:hover{background:#f9fffb}
 .venues a:focus-visible{outline:3px solid #196883;outline-offset:2px}
 .venues a[aria-current]{background:var(--green);color:white;box-shadow:0 1px 3px #11372730}
-:is(.tokyo,.kyoto) #rails{max-width:238px}
-:is(.tokyo,.kyoto) .rangeActions button{white-space:nowrap}
+:is(.tokyo,.kyoto,.hanshin) #rails{max-width:238px}
+:is(.tokyo,.kyoto,.hanshin) .rangeActions button{white-space:nowrap}
 @media(max-width:900px){
  .venues{margin-inline-start:0}
  .venues a{min-width:55px;min-height:38px}
- :is(.tokyo,.kyoto) #rails{max-width:none}
+ :is(.tokyo,.kyoto,.hanshin) #rails{max-width:none}
 }
 @media(max-width:780px){
  .brandName{position:absolute;clip-path:inset(50%);overflow:hidden;height:1px;width:1px;white-space:nowrap}
@@ -568,32 +568,32 @@ html.wide-mode header,html.wide-mode #detail,html.wide-mode .profile,html.wide-m
 @media(max-width:389px){
  .venues a{min-width:48px;font-size:14px}
  .venues{gap:1px}
- :is(.tokyo,.kyoto) #rails button{min-width:35px;padding-inline:5px}
- :is(.tokyo,.kyoto) #route{font-size:13px}
- :is(.tokyo,.kyoto) .rangeActions{width:100%;display:grid;grid-template-columns:1.22fr repeat(3,1fr);gap:4px}
- :is(.tokyo,.kyoto) .rangeActions button{padding-inline:2px;font-size:12px}
+ :is(.tokyo,.kyoto,.hanshin) #rails button{min-width:35px;padding-inline:5px}
+ :is(.tokyo,.kyoto,.hanshin) #route{font-size:13px}
+ :is(.tokyo,.kyoto,.hanshin) .rangeActions{width:100%;display:grid;grid-template-columns:1.22fr repeat(3,1fr);gap:4px}
+ :is(.tokyo,.kyoto,.hanshin) .rangeActions button{padding-inline:2px;font-size:12px}
 }
 @media(max-width:345px){
  .logo{height:30px;width:30px}
  .brand{gap:4px}
  .venues a{min-width:46px}
- :is(.tokyo,.kyoto) #rails button{min-width:33px}
+ :is(.tokyo,.kyoto,.hanshin) #rails button{min-width:33px}
 }
 @media(orientation:landscape) and (max-height:520px) and (max-width:1000px){
- :is(.tokyo,.kyoto) .config .rails>.smalltitle{display:none}
- :is(.tokyo,.kyoto) .config #rails button{min-width:30px;padding-inline:5px}
+ :is(.tokyo,.kyoto,.hanshin) .config .rails>.smalltitle{display:none}
+ :is(.tokyo,.kyoto,.hanshin) .config #rails button{min-width:30px;padding-inline:5px}
  .venues a{min-height:33px}
 }
-:is(.tokyo,.kyoto) #quick.allCorners button{min-width:0;white-space:nowrap}
+:is(.tokyo,.kyoto,.hanshin) #quick.allCorners button{min-width:0;white-space:nowrap}
 @media(min-width:601px) and (max-width:900px), (orientation:landscape) and (max-height:520px) and (max-width:1000px){
- :is(.tokyo,.kyoto) #quick.allCorners{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :is(.tokyo,.kyoto,.hanshin) #quick.allCorners{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:375px){
- :is(.tokyo,.kyoto) #quick.allCorners button{gap:4px;padding-inline:1px}
- :is(.tokyo,.kyoto) #quick.allCorners .n{font-size:12px}
+ :is(.tokyo,.kyoto,.hanshin) #quick.allCorners button{gap:4px;padding-inline:1px}
+ :is(.tokyo,.kyoto,.hanshin) #quick.allCorners .n{font-size:12px}
 }
-.kyoto #compareHill{background:#edf6f3;border-color:#a9cbbf;color:#125840;font-weight:700}
-.kyoto .shortcuts button{white-space:nowrap;min-width:0}
+:is(.kyoto,.hanshin) #compareHill{background:#edf6f3;border-color:#a9cbbf;color:#125840;font-weight:700}
+:is(.kyoto,.hanshin) .shortcuts button{white-space:nowrap;min-width:0}
 #hillModal{width:min(640px,calc(100vw - 18px));color:#163f35}
 #hillModal .body{padding:16px 22px 20px}
 #hillModal .hillHead,#hillModal .hillKey,#hillModal .hillJump,#hillPins{display:flex;align-items:center;gap:8px}
@@ -618,8 +618,8 @@ html.wide-mode header,html.wide-mode #detail,html.wide-mode .profile,html.wide-m
 #hillLeft{font-size:15px;white-space:nowrap;color:#963f15;font-variant-numeric:tabular-nums}
 @media(max-width:460px){
  .venues a{min-width:46px;font-size:14px}
- .kyoto .railinfo{gap:5px}
- .kyoto .railinfo span,.kyoto .railinfo strong{font-size:11.5px}
+ :is(.kyoto,.hanshin) .railinfo{gap:5px}
+ :is(.kyoto,.hanshin) .railinfo span,:is(.kyoto,.hanshin) .railinfo strong{font-size:11.5px}
  #hillModal .body{padding:10px}
  #hillModal button{font-size:12px;padding-inline:6px}
  #hillModal #hillTabs button{min-width:0;padding-inline:8px}
@@ -634,30 +634,43 @@ html.wide-mode header,html.wide-mode #detail,html.wide-mode .profile,html.wide-m
 @media(max-width:374px){
  .brand .logo{display:none}
  .venues a{min-width:43px}
- .kyoto #route{font-size:12.5px}
- .kyoto .railinfo span,.kyoto .railinfo strong{font-size:10.8px}
- .kyoto .shortcuts button{gap:3px;padding-inline:1px}
+ :is(.kyoto,.hanshin) #route{font-size:12.5px}
+ :is(.kyoto,.hanshin) .railinfo span,:is(.kyoto,.hanshin) .railinfo strong{font-size:10.8px}
+ :is(.kyoto,.hanshin) .shortcuts button{gap:3px;padding-inline:1px}
  #hillPins{gap:4px}
 }
 @media(max-width:349px){
  .actions #share{padding-inline:8px}
  .venues{gap:1px;padding:2px}
  .venues a{min-width:42px}
- .kyoto #rails button{min-width:32px}
+ :is(.kyoto,.hanshin) #rails button{min-width:32px}
 }
 @media(min-width:781px) and (max-width:930px){
  .venues a{min-width:51px}
  .venues{margin-inline-start:0}
 }
 @media(orientation:landscape) and (max-height:520px) and (max-width:1000px){
- .kyoto .shortcuts button{font-size:11px;gap:3px}
- .kyoto .shortcuts .n{font-size:11px}
+ :is(.kyoto,.hanshin) .shortcuts button{font-size:11px;gap:3px}
+ :is(.kyoto,.hanshin) .shortcuts .n{font-size:11px}
 }
 @media(orientation:landscape) and (min-width:562px) and (max-width:635px) and (max-height:540px){
- .kyoto .shell{grid-template-columns:minmax(0,1fr) 224px}
- .kyoto .probe #passage{font-size:10.5px}
- .kyoto .metrics .metric{min-width:0}
+ :is(.kyoto,.hanshin) .shell{grid-template-columns:minmax(0,1fr) 224px}
+ :is(.kyoto,.hanshin) .probe #passage{font-size:10.5px}
+ :is(.kyoto,.hanshin) .metrics .metric{min-width:0}
 }
 
 #radiusV.railFree .na{display:inline-block;font-size:clamp(11px,1vw,14px);line-height:1.7;color:#175570;background:#e1f2f8;border-radius:6px;padding:0 3px;white-space:nowrap;letter-spacing:0}
 #radiusTag[hidden]{display:none}
+
+.hanshin #rails button{min-width:47px}
+.hanshin #rails{max-width:150px}
+@media(max-width:460px){
+ .venues a{min-width:40px;font-size:13px}
+ .venues{padding:2px;gap:1px}
+ .hanshin #rails button{min-width:39px}
+}
+@media(max-width:360px){.venues a{min-width:36px;font-size:12px}}
+
+@media(max-width:399px){.brand .logo{display:none}}
+@media(min-width:366px) and (max-width:399px){.venues a{min-width:42px}}
+@media(min-width:461px) and (max-width:640px){.venues a{min-width:46px}}
